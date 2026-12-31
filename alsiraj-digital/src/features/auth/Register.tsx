@@ -58,6 +58,7 @@ export function Register({ onBack }: { onBack: () => void }) {
       </ol>
 
       {step === 0 && <>
+        <Callout>هذا نموذج أولي وليس التسجيل الرسمي في الجامعة. اكتب اسمًا ورقمًا وهميين. ما تكتبه يبقى في متصفحك ولا يُرسل إلى أي خادم.</Callout>
         <Field label="الاسم الكامل" hint="يُستخدم للمناداة عند شباك الاستلام." error={err.name}>{(p) => <input {...p} autoComplete="name" value={f.name} onChange={(e) => put('name', e.target.value)} />}</Field>
         <Field label="رقم الهاتف" hint="مثال: 07705550100" error={err.phone}>{(p) => <input {...p} inputMode="tel" autoComplete="tel" dir="ltr" style={{ textAlign: 'right' }} value={f.phone} onChange={(e) => put('phone', e.target.value)} />}</Field>
       </>}

@@ -81,7 +81,18 @@ export function App() {
   const path = usePath()
   const me = useStore((s) => getMe(s))
   const onboarded = useStore((s) => !!me && s.onboarded[me.id])
-  useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+  // A host page may also set data-theme on the root, so the toggle follows what is on screen.
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.theme = theme
+    const seen = new MutationObserver(() => {
+      const now = root.dataset.theme
+      if (now === 'dark' || now === 'light') { if (now !== theme) useStore.setState({ theme: now }) }
+      else root.dataset.theme = theme
+    })
+    seen.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => seen.disconnect()
+  }, [theme])
   const r = resolveRoute(path, me, onboarded)
   return (
     <>
