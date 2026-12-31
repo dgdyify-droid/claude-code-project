@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --font: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+  --font: 'Own', 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
   --ground: #e9effd; --glow-1: rgba(84, 128, 255, .42); --glow-2: rgba(178, 160, 255, .4); --glow-3: rgba(255, 205, 120, .42); --glow-4: rgba(130, 214, 255, .4);
   --ink: #14173a; --ink-2: #3c4370; --ink-3: #535a88;
   /* Glass: --glass sits on the page, --pane floats over it with real blur, --solid is for fields and small text. */

@@ -7,3 +7,5 @@ dist
 *.pem
 *.key
 .DS_Store
+src/assets/licensed-font/*
+!src/assets/licensed-font/README.md

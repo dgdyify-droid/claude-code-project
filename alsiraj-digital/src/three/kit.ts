@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 /** Family used for lettering painted on models; keep it the same as --font in base.css. */
-export const FONT = "Vazirmatn, 'Segoe UI', Tahoma, sans-serif"
+export const FONT = "Own, Vazirmatn, 'Segoe UI', Tahoma, sans-serif"
 export type Vec = [number, number, number]
 export const v3 = (a: Vec) => new THREE.Vector3(...a)
 

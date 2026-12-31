@@ -42,8 +42,8 @@ To add a page: add a permission, a row in `routes.ts`, and a line in `SCREENS` (
 
 ## Font
 
-The interface uses Vazirmatn (SIL Open Font License). To use another licensed font, import its files in
-`src/styles/fonts.css`, then put its name first in `--font` (`src/styles/base.css`) and `FONT` (`src/three/kit.ts`).
+The interface uses Vazirmatn (SIL Open Font License). To use another licensed font such as Thmanyah, put its
+files in `src/assets/licensed-font` and build. Git ignores that folder; see the note inside it.
 
 ## Sample values
 

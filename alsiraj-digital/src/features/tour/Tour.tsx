@@ -50,7 +50,7 @@ export default function TourPage() {
     const start = async () => {
       const img = new Image()
       img.src = seal
-      const [{ createScene }] = await Promise.all([import('./scene'), img.decode(), document.fonts.load("800 40px Vazirmatn", 'جامعة').catch(() => {})])
+      const [{ createScene }] = await Promise.all([import('./scene'), img.decode(), document.fonts.load("800 40px Own, Vazirmatn", 'جامعة').catch(() => {})])
       if (gone || !canvas.current) return
       scene.current = createScene(canvas.current, { night: live.current.night, calm, seal: img, onPick: (id) => { setAuto(false); live.current.pick(id) }, onProject: place, onDrag: () => setAuto(false) })
       ro.observe(canvas.current.parentElement!)
