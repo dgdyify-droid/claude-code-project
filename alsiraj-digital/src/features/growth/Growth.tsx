@@ -65,7 +65,7 @@ export function GrowthPage() {
   return (
     <Page title="الإعلانات والشراكات" sub="أماكن الإعلان داخل التطبيق، والمدارس الثانوية الشريكة، وخانات حملات المؤثرين." optional>
       <Card title="إعلانات المنتجات" icon="Tag" action={<Btn size="sm" icon="Plus" onClick={() => setForm(true)}>إعلان جديد</Btn>}>
-        <p className="sub">تظهر في أربعة أماكن ثابتة: {Object.values(PLACE_LABEL).join('، ')}. كل إعلان يحمل علامة «إعلان».</p>
+        <p className="sub">تظهر في أربعة أماكن ثابتة: {Object.values(PLACE_LABEL).join('، ')}. كل إعلان يحمل علامة تميزه عن محتوى الجامعة.</p>
         <ul className="list">
           {offers.map((o) => (
             <li key={o.id}><Art id={o.art} size={54} /><div className="grow"><b>{o.title}</b><span>{sponsors.find((s) => s.id === o.sponsorId)?.name}، {iqd(o.price)}، {PLACE_LABEL[o.place]}</span><small className="muted">{num(o.taps)} مشاهدة للتفاصيل، {num(o.saves)} حفظ</small></div><button type="button" role="switch" aria-checked={o.active} aria-label={`إظهار ${o.title}`} className="switch-btn" onClick={() => toggleOffer(o.id)}><i /><span>{o.active ? 'ظاهر' : 'موقوف'}</span></button></li>

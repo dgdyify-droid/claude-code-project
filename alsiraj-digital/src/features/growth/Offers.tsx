@@ -30,7 +30,7 @@ function OfferSheet({ o, shop, onClose }: { o: Offer; shop: string; onClose: () 
     <Sheet title={o.title} onClose={onClose}>
       <div className="stack" style={{ justifyItems: 'center' }}><Art id={o.art} size={210} className="bob" /><span className="price"><strong style={{ fontSize: 26 }}>{iqd(o.price)}</strong>{o.was && <s>{iqd(o.was)}</s>}{cut(o) > 0 && <Badge tone="bad" icon="Tag">خصم {cut(o)}%</Badge>}</span></div>
       <Facts rows={[['المتجر', shop], ...(o.line ? [['الوصف', o.line] as [string, string]] : []), ['يسري حتى', date(o.until)]]} />
-      <Callout>إعلان. الشراء من المتجر مباشرة وليس عبر الجامعة، وأبرز هويتك الجامعية للحصول على السعر.</Callout>
+      <Callout>إعلان تجريبي، والسعر مثال وليس عرضًا قائمًا من المتجر. في النسخة النهائية يكون الشراء من المتجر مباشرة.</Callout>
       <Btn icon={saved ? 'BookmarkCheck' : 'Bookmark'} kind={saved ? 'soft' : 'main'} className="wide" onClick={() => saveOffer(o.id)}>{saved ? 'محفوظ، اضغط للإزالة' : 'احفظ العرض'}</Btn>
     </Sheet>
   )
@@ -46,7 +46,7 @@ export function OfferRail({ place }: { place: Place }) {
   const show = (id: string) => { tapOffer(id); setOpen(id) }
   return (
     <aside className="rail" aria-label="إعلانات المتاجر">
-      <header><span className="ad">إعلان</span><h2>عروض للطلبة</h2><Link to="/offers" className="quiet">كل العروض</Link></header>
+      <header><span className="ad">إعلان تجريبي</span><h2>عروض للطلبة</h2><Link to="/offers" className="quiet">كل العروض</Link></header>
       <ul>{list.map(({ o, shop }) => <li key={o.id}><OfferCard o={o} shop={shop} onOpen={() => show(o.id)} /></li>)}</ul>
       {cur && <OfferSheet {...cur} onClose={() => setOpen(null)} />}
     </aside>
@@ -63,10 +63,10 @@ export function OffersPage() {
   const shown = list.filter(({ o, shop }) => f === 'all' || (f === 'saved' ? saved.includes(`${me.id}:${o.id}`) : shop === f))
   const cur = list.find((x) => x.o.id === open)
   return (
-    <Page title="عروض المتاجر" sub="إعلانات من متاجر المدينة للطلبة. الشراء من المتجر مباشرة.">
+    <Page title="عروض المتاجر" sub="أمثلة على إعلانات المتاجر للطلبة، بأسعار غير حقيقية.">
       <Chips slide label="تصفية العروض" value={f} onChange={setF} options={[{ value: 'all', label: 'الكل' }, { value: 'saved', label: 'محفوظاتي' }, ...shops.map((s) => ({ value: s, label: s }))]} />
       {shown.length === 0 ? <Empty art="tag" title={f === 'saved' ? 'لم تحفظ عرضًا بعد' : 'لا عروض حاليًا'} /> : <div className="offers">{shown.map(({ o, shop }) => <OfferCard key={o.id} o={o} shop={shop} onOpen={() => { tapOffer(o.id); setOpen(o.id) }} />)}</div>}
-      <Callout>الأسعار والعروض هنا أمثلة، ولا تمثل اتفاقًا قائمًا مع هذه المتاجر.</Callout>
+      <Callout>أسماء المتاجر هنا أمثلة، ولا تمثل اتفاقًا قائمًا معها.</Callout>
       {cur && <OfferSheet {...cur} onClose={() => setOpen(null)} />}
     </Page>
   )
