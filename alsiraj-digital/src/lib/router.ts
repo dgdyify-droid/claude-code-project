@@ -32,8 +32,7 @@ export function navigate(path: string) {
       /* sandboxed: memory state is enough */
     }
     emit()
-  }
-  if (typeof window !== 'undefined') window.scrollTo({ top: 0 })
+  } else if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 export const usePath = () =>

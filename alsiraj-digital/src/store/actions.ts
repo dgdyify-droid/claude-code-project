@@ -1,9 +1,11 @@
 import { can, referralRate, type Permission } from '../access/permissions'
 import { DESK_LABEL, STAGE_LABEL, type Account, type Desk, type Stage } from '../access/types'
-import { ACTIVATION_FEE, audienceSize, buildInstallments, PHOTO_FEE, TOTALS, type Release } from '../data/finance'
+import { ACTIVATION_FEE, audienceSize, buildInstallments, PHOTO_FEE, TOTALS, tuitionOf, type Release } from '../data/finance'
 import { DESK_COPY, itemById, lineTotal, ORDER_STEPS, type Order, type OrderStatus } from '../data/catalog'
 import { ALERT_KIND, alertReaches, CLEARANCE, type Alert, type ClearanceId } from '../data/academics'
-import { SCHOOL_STEPS, type Sponsor } from '../data/growth'
+import { PLACE_LABEL, SCHOOL_STEPS, type Offer, type Sponsor } from '../data/growth'
+import { DIRECT_KIND, matchesFor, POST_KIND, postReaches, type Direct, type DirectoryRow, type LostItem, type Post } from '../data/community'
+import type { FaceId } from '../components/Art'
 import { TICKET_STEPS, type Ticket } from '../data/services'
 import { count, iqd, num } from '../lib/format'
 import { navigate } from '../lib/router'
@@ -26,10 +28,10 @@ function log(action: string, detail: string, channel: AuditEntry['channel'] = '�
     ].slice(0, 160),
   }))
 }
-function notify(accountId: string | undefined, title: string, body: string, to: string) {
+function notify(accountId: string | undefined, title: string, body: string, to: string, directId?: string) {
   const target = accountId && get().accounts[accountId]
   if (!target) return
-  set((s) => ({ inbox: [{ id: uid(), accountId: target.id, title, body, to, at: Date.now(), read: false }, ...s.inbox].slice(0, 80) }))
+  set((s) => ({ inbox: [{ id: uid(), accountId: target.id, title, body, to, at: Date.now(), read: false, directId }, ...s.inbox].slice(0, 80) }))
   log('تسليم إشعار', `${title}، إلى ${target.name}`, 'إشعار')
 }
 /** Every write passes here. A refusal is logged and shown, never silent. */
@@ -40,7 +42,7 @@ function allow(p: Permission, what: string): Account | null {
   toast('هذا الإجراء خارج صلاحيات حسابك', what, 'bad')
   return null
 }
-export const denyRoute = (path: string) => log('محاولة وصول مرفوضة', `المسار ${path}`, 'النظام', false)
+export const denyRoute = (path: string) => { if (getMe()?.role !== 'guest') log('محاولة وصول مرفوضة', `المسار ${path}`, 'النظام', false) }
 
 /* ---------- session ---------- */
 
@@ -49,22 +51,24 @@ export function signIn(id: string) {
   if (!a) return
   set({ sessionId: id })
   navigate('/')
+  if (a.role === 'guest') return void toast('أهلًا بك زائرًا', 'تصفّح الحرم والأقسام دون حساب.', 'info')
   log('دخول إلى الحساب', a.title)
   toast(`أنت الآن في حساب: ${a.title}`, a.name, 'info')
 }
 export function signOut() {
-  log('تسجيل خروج', getMe()?.title ?? '')
+  const guest = getMe()?.role === 'guest'
+  if (!guest) log('تسجيل خروج', getMe()?.title ?? '')
   set({ sessionId: null })
   navigate('/')
-  toast('سُجّل خروجك', undefined, 'info')
+  if (!guest) toast('سُجّل خروجك', undefined, 'info')
 }
 export function setTheme(theme: 'light' | 'dark') {
   set({ theme })
   toast(theme === 'dark' ? 'الوضع الداكن مفعّل' : 'الوضع الفاتح مفعّل', undefined, 'info')
 }
 export function resetDemo() {
-  const { theme } = get()
-  set({ ...seed(), theme })
+  const { theme, guided } = get()
+  set({ ...seed(), theme, guided })
   navigate('/')
   toast('أُعيدت البيانات التجريبية إلى حالتها الأولى', undefined, 'info')
 }
@@ -87,7 +91,7 @@ export function register(r: Registration) {
     accounts: { ...s.accounts, [id]: account },
     onboarded: { ...s.onboarded, [id]: false },
     activation: { ...s.activation, [id]: { status: 'pending', ref: activationRef(uidNo) } },
-    installments: { ...s.installments, [id]: buildInstallments(now, 0, ref?.rate ?? 0) },
+    installments: { ...s.installments, [id]: buildInstallments(now, 0, tuitionOf(r.dept), ref?.rate ?? 0) },
     ...(r.stage === 4 ? { photo: { ...s.photo, [id]: { status: 'unpaid' as const } }, clearance: { ...s.clearance, [id]: Object.fromEntries(CLEARANCE.map((c) => [c.id, 'open'])) as State['clearance'][string] } } : {}),
     ...(ref ? { referrals: { ...s.referrals, [ref.owner.id]: { ...s.referrals[ref.owner.id], uses: [{ name: `طالب جديد، ${r.dept}`, at: now, rate: ref.rate }, ...s.referrals[ref.owner.id].uses] } } } : {}),
     sessionId: id,
@@ -97,17 +101,30 @@ export function register(r: Registration) {
   if (ref) notify(ref.owner.id, 'استُخدم رمز الإحالة الخاص بك', `سجّل طالب جديد برمزك وحصل على خصم ${ref.rate}%.`, '/referral')
   toast('أُنشئ حسابك', 'بقيت جولة تعريفية قصيرة قبل الدخول.')
 }
-export function finishOnboarding() {
+export function finishOnboarding(skipped = false) {
   const me = getMe()
   if (!me) return
-  set((s) => ({ onboarded: { ...s.onboarded, [me.id]: true } }))
+  // Whoever went through (or skipped) the introduction is not shown the on-screen tips straight after it.
+  set((s) => ({ onboarded: { ...s.onboarded, [me.id]: true }, guided: skipped ? ['*'] : [...s.guided, guideKey(me)] }))
   navigate('/')
-  log('إكمال الجولة التعريفية', me.title)
+  log(skipped ? 'تخطي التعليمات' : 'إكمال الجولة التعريفية', me.title)
   toast('أهلًا بك في منظومة السراج', 'أصبحت لوحتك جاهزة.')
 }
 export function replayOnboarding() {
   const me = getMe()
   if (me) set((s) => ({ onboarded: { ...s.onboarded, [me.id]: false } }))
+}
+export const guideKey = (a: Account) => (a.alumni ? 'alumni' : a.role)
+/** all = the user pressed «تخطي الكل»: no account shows instructions again until they are replayed from settings. */
+export function closeGuide(all: boolean) {
+  const me = getMe()
+  if (!me) return
+  set((s) => ({ guided: all ? ['*'] : [...new Set([...s.guided, guideKey(me)])] }))
+  if (all) toast('تخطيت التعليمات', me.role === 'guest' ? undefined : 'تجدها متى شئت في الإعدادات.', 'info')
+}
+export function replayGuide() {
+  set({ guided: [] })
+  navigate('/')
 }
 export function readNote(id: string) {
   set((s) => ({ inbox: s.inbox.map((n) => (n.id === id ? { ...n, read: true } : n)) }))
@@ -418,10 +435,10 @@ export function joinExpo(boothId: string, label: string) {
   toast(on ? `أُلغيت زيارة الجناح ${label}` : `أُضيف الجناح ${label} إلى جولتك`, undefined, on ? 'info' : 'ok')
 }
 export function toggleSponsor(sp: Sponsor) {
-  if (!allow('growth.manage', 'إدارة مساحة راعٍ')) return
+  if (!allow('growth.manage', 'إدارة جهة معلنة')) return
   set((s) => ({ sponsors: s.sponsors.map((x) => (x.id === sp.id ? { ...x, active: !x.active } : x)) }))
-  log('تعديل مساحة راعٍ', `${sp.name}: ${sp.active ? 'موقوفة' : 'ظاهرة'}`)
-  toast(sp.active ? 'أُوقفت المساحة' : 'ظهرت المساحة للطلبة', sp.name, sp.active ? 'warn' : 'ok')
+  log('تعديل جهة معلنة', `${sp.name}: ${sp.active ? 'موقوفة' : 'ظاهرة'}`)
+  toast(sp.active ? 'أُوقفت إعلانات الجهة' : 'ظهرت إعلانات الجهة للطلبة', sp.name, sp.active ? 'warn' : 'ok')
 }
 export function advanceSchool(id: string) {
   if (!allow('growth.manage', 'تحديث شراكة مدرسية')) return
@@ -437,4 +454,143 @@ export function toggleSlot(id: string) {
   set((s) => ({ slots: s.slots.map((x) => (x.id === id ? { ...x, booked: !x.booked } : x)) }))
   log('تعديل خانة حملة', `${sl.field}: ${sl.booked ? 'شاغرة' : 'محجوزة'}`)
   toast(sl.booked ? 'أصبحت الخانة شاغرة' : 'حُجزت الخانة', `${sl.field}، ${sl.period}`)
+}
+
+/* ---------- offers: labelled ads in fixed places ---------- */
+
+export function tapOffer(id: string) {
+  if (!can(getMe(), 'offer.view')) return
+  set((s) => ({ offers: s.offers.map((o) => (o.id === id ? { ...o, taps: o.taps + 1 } : o)) }))
+}
+export function saveOffer(id: string) {
+  const me = allow('offer.view', 'حفظ عرض')
+  if (!me) return
+  const k = `${me.id}:${id}`
+  const on = get().savedOffers.includes(k)
+  set((s) => ({
+    savedOffers: on ? s.savedOffers.filter((x) => x !== k) : [...s.savedOffers, k],
+    offers: s.offers.map((o) => (o.id === id ? { ...o, saves: o.saves + (on ? -1 : 1) } : o)),
+  }))
+  toast(on ? 'أُزيل العرض من محفوظاتك' : 'حُفظ العرض', on ? undefined : 'تجده في صفحة عروض المتاجر.', on ? 'info' : 'ok')
+}
+export function toggleOffer(id: string) {
+  if (!allow('growth.manage', 'إدارة إعلان')) return
+  const o = get().offers.find((x) => x.id === id)!
+  set((s) => ({ offers: s.offers.map((x) => (x.id === id ? { ...x, active: !x.active } : x)) }))
+  log('تعديل إعلان', `${o.title}: ${o.active ? 'موقوف' : 'ظاهر'}`)
+  toast(o.active ? 'أُوقف الإعلان' : 'ظهر الإعلان للطلبة', o.title, o.active ? 'warn' : 'ok')
+}
+export function addOffer(o: Pick<Offer, 'sponsorId' | 'title' | 'line' | 'price' | 'was' | 'art' | 'place'>): boolean {
+  if (!allow('growth.manage', 'إضافة إعلان')) return false
+  set((s) => ({ offers: [{ ...o, id: uid(), until: Date.now() + 14 * 86_400_000, active: true, taps: 0, saves: 0 }, ...s.offers] }))
+  log('إضافة إعلان', `${o.title}، ${PLACE_LABEL[o.place]}`)
+  toast('نُشر الإعلان', `يظهر للطلبة في: ${PLACE_LABEL[o.place]}`)
+  return true
+}
+
+/* ---------- department group ---------- */
+
+export function addPost(p: Pick<Post, 'kind' | 'body' | 'stage' | 'sticker' | 'image' | 'file' | 'pinned'>): boolean {
+  const me = allow('group.post', 'النشر في قروب القسم')
+  if (!me) return false
+  const post: Post = { ...p, id: uid(), dept: me.dept!, from: me.name, fromId: me.id, at: Date.now(), base: {}, reacts: {}, seenBase: 0, seenBy: [] }
+  set((s) => ({ posts: [...s.posts, post].slice(-60) }))
+  log('نشر في قروب القسم', `${POST_KIND[p.kind]}، ${me.dept}`, 'إشعار')
+  Object.values(get().accounts).filter((a) => can(a, 'group.react') && postReaches(post, a)).forEach((a) =>
+    set((s) => ({ inbox: [{ id: uid(), accountId: a.id, title: `${POST_KIND[p.kind]} في قروب القسم`, body: p.body || p.file?.name || 'صورة جديدة', to: '/group', at: Date.now(), read: false }, ...s.inbox] })),
+  )
+  toast('نُشر في القروب', `وصل إلى ${count(audienceSize(me.dept, p.stage), 'طالب واحد', 'طالبين', 'طلاب', 'طالبًا')}`)
+  return true
+}
+export function reactPost(id: string, face: FaceId) {
+  const me = allow('group.react', 'التفاعل مع منشور')
+  if (!me) return
+  set((s) => ({ posts: s.posts.map((p) => {
+    if (p.id !== id) return p
+    const { [me.id]: mine, ...rest } = p.reacts
+    return { ...p, reacts: mine === face ? rest : { ...rest, [me.id]: face } }
+  }) }))
+}
+export function pinPost(id: string) {
+  const me = allow('group.post', 'تثبيت منشور')
+  if (!me) return
+  const p = get().posts.find((x) => x.id === id)
+  if (!p || p.dept !== me.dept) return
+  set((s) => ({ posts: s.posts.map((x) => (x.id === id ? { ...x, pinned: !x.pinned } : x.dept === me.dept ? { ...x, pinned: false } : x)) }))
+  toast(p.pinned ? 'أُلغي التثبيت' : 'ثُبّت المنشور أعلى القروب', undefined, 'info')
+}
+export function removePost(id: string) {
+  const me = allow('group.post', 'حذف منشور')
+  if (!me || get().posts.find((x) => x.id === id)?.fromId !== me.id) return
+  set((s) => ({ posts: s.posts.filter((x) => x.id !== id) }))
+  log('حذف منشور', me.dept!)
+  toast('حُذف المنشور', undefined, 'info')
+}
+/** Opening the group counts as reading it, the way a chat does. */
+export function seePosts() {
+  const me = getMe()
+  if (!me || !can(me, 'group.react')) return
+  const unseen = (p: Post) => postReaches(p, me) && !p.seenBy.includes(me.id)
+  if (get().posts.some(unseen)) set((s) => ({ posts: s.posts.map((p) => (unseen(p) ? { ...p, seenBy: [...p.seenBy, me.id] } : p)) }))
+  if (get().inbox.some((n) => n.accountId === me.id && n.to === '/group' && !n.read)) set((s) => ({ inbox: s.inbox.map((n) => (n.accountId === me.id && n.to === '/group' ? { ...n, read: true } : n)) }))
+}
+
+/* ---------- lost and found ---------- */
+
+export function reportItem(r: Pick<LostItem, 'type' | 'title' | 'cat' | 'place' | 'note' | 'image'>): LostItem | null {
+  const me = allow('lost.use', 'إضافة بلاغ مفقودات')
+  if (!me) return null
+  const item: LostItem = { ...r, id: uid(), by: me.id, at: Date.now(), status: 'open' }
+  set((s) => ({ lost: [item, ...s.lost] }))
+  log(r.type === 'lost' ? 'بلاغ مفقودات' : 'بلاغ موجودات', `${r.title}، ${r.place}`)
+  const near = matchesFor(item, get().lost)
+  near.filter((m) => m.by && m.by !== me.id).forEach((m) => notify(m.by, r.type === 'found' ? 'قد يكون غرضك وُجد' : 'بلاغ يشبه ما وجدته', `${r.title}، ${r.place}`, '/lost'))
+  toast(r.type === 'lost' ? 'سُجّل المفقود' : 'سُجّل الموجود، شكرًا لأمانتك', near.length ? `يوجد ${count(near.length, 'بلاغ مشابه', 'بلاغان مشابهان', 'بلاغات مشابهة', 'بلاغًا مشابهًا')} من النوع نفسه.` : 'يصلك إشعار عند ظهور بلاغ مشابه.')
+  return item
+}
+export function claimItem(id: string, mark: string) {
+  const me = allow('lost.use', 'المطالبة بغرض')
+  if (!me) return
+  const it = get().lost.find((x) => x.id === id)
+  if (!it || it.status !== 'open' || it.by === me.id) return
+  set((s) => ({ lost: s.lost.map((x) => (x.id === id ? { ...x, status: 'claimed', claim: { by: me.id, mark, at: Date.now() } } : x)) }))
+  log(it.type === 'found' ? 'مطالبة بغرض موجود' : 'العثور على مفقود', it.title)
+  notify(it.by, it.type === 'found' ? 'طالب يقول إن الغرض له' : 'وُجد غرضك', it.type === 'found' ? `${it.title}. راجع العلامة المميزة وأكّدها.` : `${it.title}. راجع مكتب الأمانات في المبنى الرئيسي.`, '/lost')
+  toast(it.type === 'found' ? 'أُرسلت العلامة المميزة' : 'أُبلغ صاحب الغرض', it.type === 'found' ? 'يؤكدها من وجد الغرض، ثم تستلمه من مكتب الأمانات.' : 'سلّم الغرض إلى مكتب الأمانات في المبنى الرئيسي.')
+}
+export function settleItem(id: string, ok: boolean) {
+  const me = allow('lost.use', 'إغلاق بلاغ مفقودات')
+  if (!me) return
+  const it = get().lost.find((x) => x.id === id)
+  if (!it || it.by !== me.id || it.status === 'returned') return
+  set((s) => ({ lost: s.lost.map((x) => (x.id === id ? { ...x, status: ok ? 'returned' : 'open', claim: ok ? x.claim : undefined } : x)) }))
+  log(ok ? 'إعادة غرض إلى صاحبه' : 'رفض مطالبة', it.title)
+  if (it.claim && it.type === 'found') notify(it.claim.by, ok ? 'تأكدت المطالبة' : 'العلامة غير مطابقة', ok ? `استلم «${it.title}» من مكتب الأمانات ومعك هويتك.` : `لم تتطابق العلامة مع «${it.title}».`, '/lost')
+  toast(ok ? 'أُغلق البلاغ، عاد الغرض إلى صاحبه' : 'أُعيد فتح البلاغ', it.title, ok ? 'ok' : 'info')
+}
+
+/* ---------- administration to one student ---------- */
+
+export function sendDirect(to: DirectoryRow, d: Pick<Direct, 'kind' | 'title' | 'body'>): boolean {
+  const me = allow('direct.send', 'إرسال تنبيه لطالب')
+  if (!me) return false
+  const id = uid()
+  set((s) => ({ direct: [{ ...d, id, to: to.id, toName: to.name, from: me.title, at: Date.now() }, ...s.direct] }))
+  log('تنبيه إداري لطالب', `${DIRECT_KIND[d.kind].label}، إلى ${to.name}`, 'إشعار')
+  if (get().accounts[to.id]) notify(to.id, d.title, d.body, '/alerts', id)
+  toast('أُرسل التنبيه', `${DIRECT_KIND[d.kind].label} إلى ${to.name}`)
+  return true
+}
+const patchDirect = (id: string, p: Partial<Direct>) => set((s) => ({ direct: s.direct.map((d) => (d.id === id ? { ...d, ...p } : d)) }))
+export function directShown(id: string) {
+  const d = get().direct.find((x) => x.id === id)
+  if (d && !d.shownAt && d.to === getMe()?.id) patchDirect(id, { shownAt: Date.now() })
+}
+export function ackDirect(id: string) {
+  const me = getMe()
+  const d = get().direct.find((x) => x.id === id)
+  if (!me || !d || d.to !== me.id || d.ackAt) return
+  patchDirect(id, { ackAt: Date.now(), shownAt: d.shownAt ?? Date.now() })
+  set((s) => ({ inbox: s.inbox.map((n) => (n.directId === id ? { ...n, read: true } : n)) }))
+  log('تأكيد الاطلاع على تنبيه إداري', d.title)
 }

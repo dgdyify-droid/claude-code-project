@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Icon } from '../../components/Icon'
 import { Btn, Callout, Chips, Facts, Field } from '../../components/ui'
 import { DEPTS } from '../../data/accounts'
-import { ACTIVATION_FEE, TUITION } from '../../data/finance'
+import { ACTIVATION_FEE, tuitionOf } from '../../data/finance'
 import { STAGE_LABEL, type Stage } from '../../access/types'
 import { iqd, latinDigits } from '../../lib/format'
 import { findReferrer, register } from '../../store/actions'
@@ -34,7 +34,7 @@ export function Register({ onBack }: { onBack: () => void }) {
   const [otp] = useState(() => String(1000 + Math.floor(Math.random() * 9000)))
   const put = <K extends keyof Form>(k: K, v: Form[K]) => { setF((x) => ({ ...x, [k]: v })); setErr((x) => ({ ...x, [k]: undefined })) }
   const ref = f.stage === 1 ? findReferrer(f.code) : null
-  const tuition = TUITION * (1 - (ref?.rate ?? 0) / 100)
+  const tuition = tuitionOf(f.dept) * (1 - (ref?.rate ?? 0) / 100)
 
   const next = (ev: FormEvent) => {
     ev.preventDefault()

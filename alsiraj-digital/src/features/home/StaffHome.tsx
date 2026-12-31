@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { Art, type ArtId } from '../../components/Art'
 import { Icon } from '../../components/Icon'
 import { Badge, Btn, Card, Chips, Empty, Link, Meter, Page, Stat, useNow } from '../../components/ui'
 import { DESK_LABEL, STAGE_LABEL } from '../../access/types'
+import { routesFor } from '../../access/routes'
 import { audienceSize, DEPT_STATS, TOTALS } from '../../data/finance'
 import { facultyWeek } from '../../data/academics'
 import { itemById, ORDER_STEPS, type Order } from '../../data/catalog'
@@ -34,12 +36,9 @@ export function FacultyHome() {
           </ul>
         </Card>
       </div>
-      <div className="services">
-        <Link to="/tickets" className="service"><Icon name="Wrench" size={26} /><b>بلاغ صيانة</b><span>قاعة أو مختبر يحتاج إصلاحًا</span></Link>
-        <Link to="/library" className="service"><Icon name="LibraryBig" size={26} /><b>المكتبة</b><span>كتب وطباعة ملازم</span></Link>
-        <Link to="/cafeteria" className="service"><Icon name="UtensilsCrossed" size={26} /><b>الكافتيريا</b><span>اطلب قبل المحاضرة التالية</span></Link>
-        <Link to="/tour" className="service"><Icon name="Building2" size={26} /><b>جولة الحرم</b><span>المباني والقاعات</span></Link>
-      </div>
+      <nav className="quick" aria-label="خدمات سريعة">
+        {([['/group', 'chat', 'قروب القسم'], ['/tickets', 'wrench', 'بلاغ صيانة'], ['/library', 'books', 'المكتبة'], ['/cafeteria', 'coffee', 'الكافتيريا']] as [string, ArtId, string][]).map(([to, art, t]) => <Link key={to} to={to} data-tour={to}><Art id={art} size={68} /><span>{t}</span></Link>)}
+      </nav>
     </Page>
   )
 }
@@ -79,7 +78,10 @@ export function ExecutiveHome() {
   const toSign = s.releases.filter((r) => !r.rejected && !r[side]).length
   const tickets = s.tickets.filter((t) => t.step < 3).length
   return (
-    <Page title="الموقف المالي للعام الدراسي" sub={`${me.title}. عرض بصلاحية عليا، وكل اطلاع عليه مسجَّل.`} action={<Btn kind="gold" icon="Vault" onClick={() => navigate('/vault')}>خزنة صور التخرج</Btn>}>
+    <Page title="الموقف المالي للعام الدراسي" sub={`${me.title}. عرض بصلاحية عليا، وكل اطلاع عليه مسجَّل.`}>
+      <nav className="quick" aria-label="أدوات الإدارة">
+        {([['/notify', 'bell', 'تنبيه لطالب'], ['/receipts', 'clip', 'الوصولات'], ['/vault', 'vault', 'الخزنة'], ['/growth', 'megaphone', 'الإعلانات']] as [string, ArtId, string][]).filter(([to]) => routesFor(me).some((r) => r.path === to)).map(([to, art, t]) => <Link key={to} to={to} data-tour={to}><Art id={art} size={68} /><span>{t}</span></Link>)}
+      </nav>
       <div className="grid g21 fill">
         <Card tone="navy">
           <div className="hero-num"><span>حُصّل من الأقساط المستحقة</span><strong>{pct(TOTALS.collected, TOTALS.billed)}%</strong><Meter value={pct(TOTALS.collected, TOTALS.billed)} label="نسبة التحصيل" /></div>
@@ -139,8 +141,8 @@ export function DeskHome() {
           <Stat label="بانتظار البدء" value={by(0).length} /><Stat label="قيد التجهيز" value={by(1).length} /><Stat label="جاهزة للتسليم" value={by(2).length} /><Stat label="المقبوض نقدًا" value={iqd(cash)} note={by(3).length ? `من ${count(by(3).length, 'طلب واحد', 'طلبين', 'طلبات', 'طلبًا')}` : 'لا تسليم بعد'} />
         </div>
       </Card>
-      <div className="only-small"><Chips label="حالة الطلبات" value={col} onChange={setCol} options={names.map((n, i) => ({ value: i, label: `${n} (${by(i).length})` }))} /></div>
-      <div className="board">
+      <div className="only-small"><Chips slide label="حالة الطلبات" value={col} onChange={setCol} options={names.map((n, i) => ({ value: i, label: `${n} (${by(i).length})` }))} /></div>
+      <div className="board" data-tour="board">
         {names.map((n, i) => (
           <section key={n} className={i === col ? 'cur' : ''} aria-label={n}>
             <header><h2>{n}</h2><Badge tone={i === 2 ? 'ok' : i === 3 ? 'mute' : 'info'} icon={i === 2 ? 'PackageCheck' : 'Package'}>{by(i).length}</Badge></header>

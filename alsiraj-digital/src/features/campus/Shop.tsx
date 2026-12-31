@@ -7,7 +7,7 @@ import { iqd, time, count, ago } from '../../lib/format'
 import { navigate } from '../../lib/router'
 import { useMe, useStore } from '../../store'
 import { cartKey, placeOrder, setQty, toggleStock } from '../../store/actions'
-import { SponsorBanner } from '../growth/SponsorBanner'
+import { OfferRail } from '../growth/Offers'
 
 const EMPTY = {}
 function Cart({ desk, onSent }: { desk: Desk; onSent?: () => void }) {
@@ -18,7 +18,7 @@ function Cart({ desk, onSent }: { desk: Desk; onSent?: () => void }) {
   const [slot, setSlot] = useState('خلال 15 دقيقة')
   const [note, setNote] = useState('')
   const [err, setErr] = useState('')
-  if (!lines.length) return <Empty icon="ShoppingBasket" title="سلتك فارغة">أضف منتجًا لترى المجموع وموعد الاستلام.</Empty>
+  if (!lines.length) return <Empty art="basket" title="سلتك فارغة">أضف منتجًا لترى المجموع وموعد الاستلام.</Empty>
   const send = (e: FormEvent) => {
     e.preventDefault()
     if (name.trim().length < 3) return setErr('اكتب الاسم الذي ستذكره عند الاستلام.')
@@ -57,7 +57,7 @@ export function Shop({ desk }: { desk: Desk }) {
           <Card>
             <div className="shop-tools">
               <label className="search"><Icon name="Search" size={18} /><input type="search" placeholder="ابحث بالاسم" aria-label="ابحث عن منتج" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-              <Chips label="الأقسام" value={cat} onChange={setCat} options={cats.map((c) => ({ value: c, label: c }))} />
+              <Chips slide label="الأقسام" value={cat} onChange={setCat} options={cats.map((c) => ({ value: c, label: c }))} />
             </div>
             {list.length === 0 && <Empty icon="Search" title="لا نتائج مطابقة"><Btn size="sm" kind="soft" onClick={() => { setQ(''); setCat('الكل') }}>عرض كل الأصناف</Btn></Empty>}
             <ul className="items">
@@ -73,7 +73,7 @@ export function Shop({ desk }: { desk: Desk }) {
               })}
             </ul>
           </Card>
-          {desk !== 'library' && <SponsorBanner place={desk === 'market' ? 'صفحة السوبرماركت' : 'صفحة الكافتيريا'} />}
+          {desk !== 'library' && <OfferRail place={desk} />}
         </div>
         <Card title="سلتك" icon="ShoppingBasket" className="cart-side"><Cart desk={desk} /></Card>
       </div>
@@ -106,8 +106,9 @@ export function OrdersPage() {
   const past = mine.filter((o) => o.status === 3)
   return (
     <Page title="طلباتي" sub="كل طلباتك من السوبرماركت والمكتبة والكافتيريا في مكان واحد.">
-      {open.length === 0 && <Card><Empty icon="Package" title="لا طلبات مفتوحة"><div className="row"><Btn size="sm" onClick={() => navigate('/cafeteria')}>الكافتيريا</Btn><Btn size="sm" kind="soft" onClick={() => navigate('/library')}>المكتبة</Btn></div></Empty></Card>}
+      {open.length === 0 && <Card><Empty art="box" title="لا طلبات مفتوحة"><div className="row"><Btn size="sm" onClick={() => navigate('/cafeteria')}>الكافتيريا</Btn><Btn size="sm" kind="soft" onClick={() => navigate('/library')}>المكتبة</Btn></div></Empty></Card>}
       {open.map((o) => <OrderCard key={o.id} o={o} />)}
+      <OfferRail place="orders" />
       {past.length > 0 && <Card title="طلبات سابقة" icon="Clock"><ul className="list">{past.map((o) => <li key={o.id}><div className="grow"><b>{DESK_COPY[o.desk].title}، طلب {o.no}</b><span>{ago(o.at)}</span></div><b>{iqd(o.total)}</b><Badge tone="ok">استُلم</Badge></li>)}</ul></Card>}
     </Page>
   )

@@ -3,16 +3,16 @@ import seal from '../../assets/seal.png'
 import { Emblem } from '../../components/Emblem'
 import { Icon } from '../../components/Icon'
 import { Qr } from '../../components/Qr'
-import { Badge, Btn, Callout, Card, Empty, Facts, Link, Page, RoleBadge, Steps, useNow } from '../../components/ui'
+import { Badge, Btn, Callout, Card, Empty, Link, Page, Steps, useNow } from '../../components/ui'
 import { referralRate } from '../../access/permissions'
 import { isStudentLike, STAGE_LABEL } from '../../access/types'
 import { ACADEMIC_YEAR } from '../../data/finance'
 import { CLEARANCE } from '../../data/academics'
-import { ago, dateTime, time } from '../../lib/format'
+import { ago, time } from '../../lib/format'
 import { ENTRY_WINDOW, entryPass } from '../../lib/hash'
 import { navigate } from '../../lib/router'
 import { useMe, useStore } from '../../store'
-import { gateScan, generateCode, graduate, requestClearance, replayOnboarding, resetDemo, signOut } from '../../store/actions'
+import { gateScan, generateCode, graduate, requestClearance } from '../../store/actions'
 import { toast } from '../../store/toast'
 import { ACT } from '../home/StudentHome'
 
@@ -153,28 +153,6 @@ export function ClearancePage() {
           {!paid && <p className="sub">للتجربة: سجّل تسديد القسط الأخير من حساب «المالية»، صفحة الأقساط والتذكيرات.</p>}
         </Card>
       </div>
-    </Page>
-  )
-}
-
-export function AccountPage() {
-  const me = useMe()
-  const log = useStore((s) => s.audit).filter((e) => e.actorId === me.id).slice(0, 8)
-  return (
-    <Page title="الحساب والأمان" sub="حسابك معزول، وهذا كل ما سُجّل باسمك.">
-      <div className="grid g2">
-        <Card title="بيانات الحساب" icon="UserRound">
-          <RoleBadge a={me} />
-          <Facts rows={[['الاسم', me.name], ['الصفة', me.title], ...(me.dept ? [['القسم', me.dept] as [string, string]] : []), ['الرقم', <bdi dir="ltr">{me.uid}</bdi>], ['الهاتف', <bdi dir="ltr">{me.phone}</bdi>]]} />
-          <div className="row">{isStudentLike(me) && !me.alumni && <Btn kind="soft" icon="RotateCcw" onClick={replayOnboarding}>إعادة الجولة التعريفية</Btn>}<Btn kind="line" icon="LogOut" onClick={signOut}>تسجيل الخروج</Btn></div>
-        </Card>
-        <Card title="سجل نشاطك" icon="ScrollText">
-          {log.length === 0 ? <Empty icon="ScrollText" title="لا نشاط مسجَّل بعد" /> : <ul className="list">{log.map((e) => <li key={e.id}><div className="grow"><b>{e.action}</b><span>{e.detail}</span></div><small className="muted">{dateTime(e.at)}</small></li>)}</ul>}
-        </Card>
-      </div>
-      <Card>
-        <div className="row spread"><div className="stack-s"><h2>بيانات النموذج</h2><p className="sub">يحفظ متصفحك تغييراتك. يمكنك إعادة كل شيء إلى البداية.</p></div><Btn kind="bad" icon="RefreshCw" onClick={resetDemo}>إعادة ضبط البيانات التجريبية</Btn></div>
-      </Card>
     </Page>
   )
 }

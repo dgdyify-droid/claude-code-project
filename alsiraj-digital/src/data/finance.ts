@@ -1,9 +1,11 @@
+import { DEPARTMENTS, deptOf } from './departments'
 import { DEPTS } from './accounts'
 import { DAY } from '../lib/format'
 
 export const ACTIVATION_FEE = 10_000
 export const PHOTO_FEE = 30_000
-export const TUITION = 3_000_000
+/** Placeholder yearly fee per department; see departments.ts. */
+export const tuitionOf = (dept?: string) => deptOf(dept)?.fee ?? DEPARTMENTS[4].fee
 export const ACADEMIC_YEAR = '2026 – 2027'
 export const VAULT_PIN = '2024'
 
@@ -12,16 +14,20 @@ export interface Receipt { id: string; type: 'activation' | 'photo'; accountId?:
 export interface Signature { by: string; at: number }
 export interface Release { id: string; title: string; beneficiary: string; kind: 'تصوير' | 'طباعة'; amount: number; at: number; invoice: string; finance?: Signature; executive?: Signature; rejected?: Signature }
 
-/** students = [stage 1..4]; billed = first two installments, now due. */
-export const DEPT_STATS = [
-  { dept: DEPTS[0], students: [142, 118, 96, 71], activated: 361, photoPaid: 54, collected: 571_500_000 },
-  { dept: DEPTS[1], students: [168, 131, 104, 82], activated: 402, photoPaid: 61, collected: 604_500_000 },
-  { dept: DEPTS[2], students: [96, 84, 61, 48], activated: 251, photoPaid: 37, collected: 398_250_000 },
-  { dept: DEPTS[3], students: [88, 73, 59, 45], activated: 214, photoPaid: 30, collected: 321_000_000 },
-  { dept: DEPTS[4], students: [54, 47, 38, 29], activated: 149, photoPaid: 22, collected: 229_500_000 },
-].map((d) => {
-  const total = d.students.reduce((a, b) => a + b, 0)
-  return { ...d, total, billed: (total * TUITION) / 2 }
+/** students = [stage 1, 2, 3, final]; billed = first two installments, now due. */
+export const DEPT_STATS = ([
+  [[120, 112, 90, 64], 312, 48, 0.74],
+  [[140, 122, 98, 60], 338, 44, 0.71],
+  [[96, 88, 70, 41], 236, 30, 0.66],
+  [[84, 76, 58, 38], 198, 27, 0.69],
+  [[62, 54, 45, 28], 141, 20, 0.62],
+  [[48, 41, 33, 20], 104, 15, 0.58],
+  [[72, 60, 47, 29], 159, 20, 0.64],
+] as [number[], number, number, number][]).map(([students, activated, photoPaid, rate], i) => {
+  const { name: dept, fee } = DEPARTMENTS[i]
+  const total = students.reduce((a, b) => a + b, 0)
+  const billed = (total * fee) / 2
+  return { dept, students, activated, photoPaid, total, billed, collected: Math.round((billed * rate) / 250_000) * 250_000 }
 })
 const sum = (k: 'total' | 'activated' | 'photoPaid' | 'collected' | 'billed') => DEPT_STATS.reduce((a, d) => a + d[k], 0)
 export const TOTALS = {
@@ -37,8 +43,8 @@ export const TOTALS = {
 export const audienceSize = (dept?: string, stage?: number) =>
   DEPT_STATS.filter((d) => !dept || d.dept === dept).reduce((a, d) => a + (stage ? d.students[stage - 1] : d.total), 0)
 
-export function buildInstallments(now: number, paidCount: number, discount = 0): Installment[] {
-  const each = Math.round((TUITION * (1 - discount / 100)) / 4)
+export function buildInstallments(now: number, paidCount: number, tuition: number, discount = 0): Installment[] {
+  const each = Math.round((tuition * (1 - discount / 100)) / 4)
   const labels = ['القسط الأول', 'القسط الثاني', 'القسط الثالث', 'القسط الرابع']
   return labels.map((label, i) => {
     const due = now + (i - paidCount) * 62 * DAY + 5 * DAY

@@ -8,11 +8,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "art": "node tools/render-art.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/alexandria": "^6.0.2",
-    "@fontsource/ibm-plex-sans-arabic": "^6.0.1",
+    "@fontsource-variable/vazirmatn": "^6.0.2",
     "lucide-react": "^1.98.0",
     "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",

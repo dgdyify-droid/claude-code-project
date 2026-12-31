@@ -1,4 +1,4 @@
-export type Role = 'student' | 'senior' | 'faculty' | 'executive' | 'service'
+export type Role = 'guest' | 'student' | 'senior' | 'faculty' | 'executive' | 'service'
 export type Stage = 1 | 2 | 3 | 4
 export type Desk = 'market' | 'library' | 'cafeteria'
 export type Unit = 'executive' | 'finance'
@@ -20,9 +20,11 @@ export interface Account {
 
 export const isStudentLike = (a: Account) => a.role === 'student' || a.role === 'senior'
 export const isEnrolled = (a: Account) => isStudentLike(a) && !a.alumni
+export const isGuest = (a: Account) => a.role === 'guest'
 export const isFinal = (a: Account) => a.role === 'senior' && !a.alumni
 
 export const ROLE_LABEL: Record<Role, string> = {
+  guest: 'زائر',
   student: 'طالب',
   senior: 'طالب منتهٍ / خريج',
   faculty: 'عضو هيئة تدريسية',

@@ -19,7 +19,10 @@ const everyone = () => true
 export const ROUTES: RouteDef[] = [
   { path: '/', title: 'الرئيسية', icon: 'House', group: 'الرئيسية', allow: everyone },
   { path: '/id', title: 'هوية الدخول', icon: 'QrCode', group: 'الرئيسية', allow: 'gate.use' },
-  { path: '/tour', title: 'جولة الحرم', icon: 'Building2', group: 'الرئيسية', allow: everyone },
+  { path: '/tour', title: 'الحرم الجامعي', icon: 'Building2', group: 'الرئيسية', allow: 'campus.view' },
+  { path: '/departments', title: 'الأقسام والأقساط', icon: 'GraduationCap', group: 'الرئيسية', allow: 'campus.view' },
+  { path: '/group', title: 'قروب القسم', icon: 'MessagesSquare', group: 'الرئيسية', allow: 'group.view', optional: true },
+  { path: '/notify', title: 'تنبيه لطالب', icon: 'BellRing', group: 'الرئيسية', allow: 'direct.send' },
 
   { path: '/activation', title: 'التفعيل السنوي', icon: 'BadgeCheck', group: 'حسابي', allow: 'activation.submit' },
   { path: '/installments', title: 'الأقساط', icon: 'CalendarDays', group: 'حسابي', allow: 'installment.own' },
@@ -48,9 +51,11 @@ export const ROUTES: RouteDef[] = [
   { path: '/tickets', title: 'بلاغات الصيانة', icon: 'Wrench', group: 'وحدات مقترحة', allow: 'ticket.create', optional: true },
   { path: '/partners', title: 'المعرض والرعاة', icon: 'Handshake', group: 'وحدات مقترحة', allow: 'partners.view', optional: true },
   { path: '/ops', title: 'المرافق والبلاغات', icon: 'Wrench', group: 'وحدات مقترحة', allow: 'ops.manage', optional: true },
-  { path: '/growth', title: 'الرعاة والشراكات', icon: 'Handshake', group: 'وحدات مقترحة', allow: 'growth.manage', optional: true },
+  { path: '/growth', title: 'الإعلانات والشراكات', icon: 'Handshake', group: 'وحدات مقترحة', allow: 'growth.manage', optional: true },
 
-  { path: '/account', title: 'الحساب والأمان', icon: 'ShieldCheck', group: 'حسابي', allow: everyone },
+  { path: '/offers', title: 'عروض المتاجر', icon: 'Tag', group: 'خدمات الحرم', allow: 'offer.view' },
+  { path: '/lost', title: 'المفقودات والموجودات', icon: 'PackageSearch', group: 'حسابي', allow: 'lost.use' },
+  { path: '/account', title: 'الإعدادات', icon: 'Settings', group: 'حسابي', allow: 'settings.view' },
 ]
 
 export const routeAllowed = (r: RouteDef, a: Account) => (typeof r.allow === 'function' ? r.allow(a) : can(a, r.allow))
@@ -68,11 +73,11 @@ export function resolveRoute(path: string, a: Account | null, onboarded: boolean
 
 /** Four thumb-reach shortcuts per account; everything else lives in the drawer. */
 export function tabsFor(a: Account): RouteDef[] {
-  const paths = a.alumni ? ['/', '/alumni-card', '/referral', '/career']
-    : a.role === 'senior' ? ['/', '/id', '/grad-photo', '/market']
-    : isEnrolled(a) ? ['/', '/id', '/market', '/orders']
-    : a.role === 'faculty' ? ['/', '/id', '/compose', '/schedule']
-    : a.role === 'executive' ? ['/', '/receipts', '/vault', '/audit']
-    : ['/', '/stock', '/id', '/tour']
+  const paths = a.role === 'guest' ? ['/', '/tour', '/departments']
+    : a.alumni ? ['/', '/alumni-card', '/referral', '/career']
+    : isEnrolled(a) ? ['/', '/tour', '/id', '/market']
+    : a.role === 'faculty' ? ['/', '/group', '/id', '/compose']
+    : a.role === 'executive' ? ['/', '/notify', '/receipts', '/vault']
+    : ['/', '/stock', '/id', '/lost']
   return paths.map((p) => ROUTES.find((r) => r.path === p)!)
 }

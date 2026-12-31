@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Icon } from '../../components/Icon'
 import { Badge, Btn, Callout, Card, Chips, Empty, Field, Meter, Page } from '../../components/ui'
 import { STAGE_LABEL, type Stage } from '../../access/types'
+import { DIRECT_KIND } from '../../data/community'
 import { audienceSize } from '../../data/finance'
 import { ALERT_KIND, alertReaches, examsFor, FACULTY_COURSES, facultyWeek, teachingDay, type AlertKind } from '../../data/academics'
 import { ago, date, num, pct, weekday, days, daysUntil } from '../../lib/format'
@@ -16,11 +17,17 @@ export function AlertsPage() {
   const [f, setF] = useState<'all' | 'new' | 'notice'>('all')
   const isRead = (id: string) => mine.find((a) => a.id === id)!.readBy.includes(me.id)
   const list = mine.filter((a) => (f === 'all' ? true : f === 'new' ? !isRead(a.id) : a.kind === 'notice'))
+  const direct = useStore((s) => s.direct).filter((d) => d.to === me.id)
   return (
     <Page title="التنبيهات والإعلانات" sub="تغييرات الجدول والقاعات وإعلانات قسمك، مع تأكيد قراءة لكل تنبيه." optional>
+      {direct.length > 0 && (
+        <Card title="من إدارة الجامعة إليك" icon="ShieldCheck">
+          <ul className="notes">{direct.map((d) => <li key={d.id} className={`n-${d.kind}`}><div className="note"><i><Icon name={DIRECT_KIND[d.kind].icon} /></i><b>{d.title}</b><span>{d.body}</span><small>{d.from}، {ago(d.at)}{d.ackAt ? '، أكدت الاطلاع' : ''}</small></div></li>)}</ul>
+        </Card>
+      )}
       <Card>
-        <Chips label="تصفية" value={f} onChange={setF} options={[{ value: 'all', label: 'الكل' }, { value: 'new', label: `غير المقروءة (${mine.filter((a) => !isRead(a.id)).length})` }, { value: 'notice', label: 'إعلانات القسم' }]} />
-        {list.length === 0 && <Empty icon="BellRing" title="لا تنبيهات هنا" />}
+        <Chips slide label="تصفية" value={f} onChange={setF} options={[{ value: 'all', label: 'الكل' }, { value: 'new', label: `غير المقروءة (${mine.filter((a) => !isRead(a.id)).length})` }, { value: 'notice', label: 'إعلانات القسم' }]} />
+        {list.length === 0 && <Empty art="bell" title="لا تنبيهات هنا" />}
         <ul className="list">
           {list.map((a) => (
             <li key={a.id}>
@@ -65,7 +72,7 @@ export function ComposePage() {
           <form className="stack" onSubmit={send}>
             <div className="field"><label>نوع التنبيه</label><Chips label="نوع التنبيه" value={kind} onChange={(v) => { setKind(v); setBody(null) }} options={(['room', 'delay', 'cancel', 'task'] as const).map((k) => ({ value: k, label: ALERT_KIND[k] }))} /></div>
             <div className="field"><label>المادة</label><Chips label="المادة" value={ci} onChange={(v) => { setCi(v); setBody(null) }} options={FACULTY_COURSES.map((x, i) => ({ value: i, label: x.course }))} /></div>
-            {kind === 'room' && <Field label="القاعة الجديدة">{(p) => <select {...p} value={room} onChange={(e) => { setRoom(e.target.value); setBody(null) }}>{['قاعة 301', 'قاعة 118', 'مختبر 4', 'مختبر الشبكات', 'القاعة الكبرى'].map((r) => <option key={r}>{r}</option>)}</select>}</Field>}
+            {kind === 'room' && <Field label="القاعة الجديدة">{(p) => <select {...p} value={room} onChange={(e) => { setRoom(e.target.value); setBody(null) }}>{['قاعة 301', 'قاعة 118', 'مختبر 4', 'مختبر الخزف', 'القاعة الكبرى'].map((r) => <option key={r}>{r}</option>)}</select>}</Field>}
             <Field label="نص التنبيه" hint={`${text.length} من 180 حرفًا`}>{(p) => <textarea {...p} maxLength={180} value={text} onChange={(e) => setBody(e.target.value)} />}</Field>
             <Btn type="submit" icon="Send">إرسال إلى {num(size)} طالبًا</Btn>
           </form>

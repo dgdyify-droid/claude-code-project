@@ -1,11 +1,14 @@
-import { isEnrolled, isFinal, isStudentLike, type Account } from './types'
+import { isEnrolled, isFinal, isGuest, isStudentLike, type Account } from './types'
 
 /**
  * Single permission matrix. Screens ask it what to show and the store asks it again
  * before every write, so hiding a button is never the only protection.
  */
 const matrix = {
-  'gate.use': (a: Account) => !a.alumni,
+  'gate.use': (a: Account) => !a.alumni && !isGuest(a),
+  /** The campus and the department guide are for students, plus visitors who are choosing a university. */
+  'campus.view': (a: Account) => isEnrolled(a) || isGuest(a),
+  'settings.view': (a: Account) => !isGuest(a),
   'activation.submit': isEnrolled,
   'photo.submit': isFinal,
   'receipt.view': (a: Account) => a.role === 'executive',
@@ -25,6 +28,13 @@ const matrix = {
   'stock.toggle': (a: Account) => a.role === 'service',
   'alert.receive': isEnrolled,
   'alert.send': (a: Account) => a.role === 'faculty',
+  /** A notice from the administration to one named student. */
+  'direct.send': (a: Account) => a.role === 'executive',
+  'group.view': (a: Account) => (isEnrolled(a) || a.role === 'faculty') && !!a.dept,
+  'group.post': (a: Account) => a.role === 'faculty' && !!a.dept,
+  'group.react': isEnrolled,
+  'lost.use': (a: Account) => !isGuest(a) && !a.alumni,
+  'offer.view': isEnrolled,
   'exam.view': (a: Account) => isEnrolled(a) || a.role === 'faculty',
   'career.view': (a: Account) => isStudentLike(a) && (a.alumni === true || (a.stage ?? 1) >= 3),
   'rating.submit': isEnrolled,

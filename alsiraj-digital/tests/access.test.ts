@@ -38,6 +38,23 @@ describe('role isolation', () => {
   it('has unique paths', () => expect(new Set(ROUTES.map((r) => r.path)).size).toBe(ROUTES.length))
 })
 
+describe('visitor and campus', () => {
+  it('shows a visitor the campus, the departments and the university features only', () => {
+    expect(paths('gu')).toEqual(['/', '/tour', '/departments'])
+    expect(resolveRoute('/market', by('gu'), true).kind).toBe('denied')
+  })
+  it('opens the campus to enrolled students and visitors only', () => {
+    expect(DEMO_ACCOUNTS.filter((a) => paths(a.id).includes('/tour')).map((a) => a.id)).toEqual(['s1', 's2', 's3', 'g4', 'gu'])
+  })
+  it('lets only lecturers post, only students react and only the administration notify one student', () => {
+    const who = (p: Parameters<typeof can>[1]) => DEMO_ACCOUNTS.filter((a) => can(a, p)).map((a) => a.id)
+    expect(who('group.post')).toEqual(['fc'])
+    expect(who('group.react')).toEqual(['s1', 's2', 's3', 'g4'])
+    expect(who('direct.send')).toEqual(['ex', 'fi'])
+    expect(who('offer.view')).toEqual(['s1', 's2', 's3', 'g4'])
+  })
+})
+
 describe('separation of duties', () => {
   it('gives each signature to one unit', () => {
     expect([can(by('fi'), 'vault.sign.finance'), can(by('fi'), 'vault.sign.executive')]).toEqual([true, false])
