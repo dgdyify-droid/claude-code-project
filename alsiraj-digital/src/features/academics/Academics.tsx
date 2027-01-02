@@ -21,13 +21,13 @@ export function AlertsPage() {
   return (
     <Page title="التنبيهات والإعلانات" sub="تغييرات الجدول والقاعات وإعلانات قسمك، مع تأكيد قراءة لكل تنبيه." optional>
       {direct.length > 0 && (
-        <Card title="من إدارة الجامعة إليك" icon="ShieldCheck">
+        <Card title="من إدارة الجامعة إليك">
           <ul className="notes">{direct.map((d) => <li key={d.id} className={`n-${d.kind}`}><div className="note"><i><Icon name={DIRECT_KIND[d.kind].icon} /></i><b>{d.title}</b><span>{d.body}</span><small>{d.from}، {ago(d.at)}{d.ackAt ? '، أكدت الاطلاع' : ''}</small></div></li>)}</ul>
         </Card>
       )}
       <Card>
         <Chips slide label="تصفية" value={f} onChange={setF} options={[{ value: 'all', label: 'الكل' }, { value: 'new', label: `غير المقروءة (${mine.filter((a) => !isRead(a.id)).length})` }, { value: 'notice', label: 'إعلانات القسم' }]} />
-        {list.length === 0 && <Empty art="bell" title="لا تنبيهات هنا" />}
+        {list.length === 0 && <Empty icon="Bell" title="لا تنبيهات هنا" />}
         <ul className="list">
           {list.map((a) => (
             <li key={a.id}>
@@ -77,12 +77,12 @@ export function ComposePage() {
             <Btn type="submit" icon="Send">إرسال إلى {num(size)} طالبًا</Btn>
           </form>
         </Card>
-        <Card title="كما يراه الطالب" icon="Eye">
+        <Card title="كما يراه الطالب">
           <div className="ob-alert"><Badge tone="info" icon="BellRing">{ALERT_KIND[kind]}</Badge><b>{c.course}</b><span>{text}</span><small className="muted">{me.name}</small></div>
           <p className="muted">المستلمون: {STAGE_LABEL[c.stage]}، {c.dept}</p>
         </Card>
       </div>
-      <Card title="التسليم والقراءة" icon="BadgeCheck">
+      <Card title="التسليم والقراءة">
         {sent.length === 0 && <Empty icon="Megaphone" title="لم ترسل تنبيهًا بعد" />}
         <ul className="list">
           {sent.map((a) => { const s = audienceSize(a.dept, a.stage); const r = a.readBase + a.readBy.length; return (
@@ -97,7 +97,7 @@ export function ComposePage() {
 export function SchedulePage() {
   const week = facultyWeek(Date.now())
   return (
-    <Page title="محاضراتي" sub="جدول الأسبوع الدراسي من الأحد إلى الخميس." optional action={<Btn kind="gold" icon="Megaphone" onClick={() => navigate('/compose')}>تنبيه عن تغيير</Btn>}>
+    <Page title="محاضراتي" sub="جدول الأسبوع الدراسي من الأحد إلى الخميس." optional action={<Btn kind="tint" icon="Megaphone" onClick={() => navigate('/compose')}>تنبيه عن تغيير</Btn>}>
       <div className="week">
         {week.map((d) => (
           <Card key={d.at} title={weekday(d.at)} action={<small className="muted">{date(d.at)}</small>} tone={new Date(d.at).toDateString() === new Date().toDateString() ? 'navy' : undefined}>
@@ -118,7 +118,7 @@ export function ExamsPage() {
   return (
     <Page title="جدول الامتحانات" sub={`${me.dept}، امتحانات نهاية الفصل الأول.`} optional>
       {faculty && <Card><Chips label="المرحلة" value={stage} onChange={(s) => { setStage(s); toast(`جدول ${STAGE_LABEL[s]}`, undefined, 'info') }} options={([1, 2, 3, 4] as Stage[]).map((s) => ({ value: s, label: STAGE_LABEL[s] }))} /></Card>}
-      <Card title={STAGE_LABEL[stage]} icon="BookOpenCheck">
+      <Card title={STAGE_LABEL[stage]}>
         <ul className="exams">
           {rows.map((r) => (
             <li key={r.course}><div className="cal"><small>{weekday(r.at)}</small><strong>{new Date(r.at).getDate()}</strong><small>{date(r.at).replace(/^\d+\s*/, '')}</small></div><div className="grow"><b>{r.course}</b><span>{r.time}، {r.room}، {r.length}</span></div><Badge tone="info" icon="Clock">بعد {days(daysUntil(r.at))}</Badge></li>

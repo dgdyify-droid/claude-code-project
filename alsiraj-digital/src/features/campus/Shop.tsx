@@ -7,7 +7,7 @@ import { iqd, time, count, ago } from '../../lib/format'
 import { navigate } from '../../lib/router'
 import { useMe, useStore } from '../../store'
 import { cartKey, placeOrder, setQty, toggleStock } from '../../store/actions'
-import { OfferRail } from '../growth/Offers'
+import { AdSlot } from '../growth/Offers'
 
 const EMPTY = {}
 function Cart({ desk, onSent }: { desk: Desk; onSent?: () => void }) {
@@ -18,7 +18,7 @@ function Cart({ desk, onSent }: { desk: Desk; onSent?: () => void }) {
   const [slot, setSlot] = useState('خلال 15 دقيقة')
   const [note, setNote] = useState('')
   const [err, setErr] = useState('')
-  if (!lines.length) return <Empty art="basket" title="سلتك فارغة">أضف منتجًا لترى المجموع وموعد الاستلام.</Empty>
+  if (!lines.length) return <Empty icon="ShoppingBasket" title="سلتك فارغة">أضف منتجًا لترى المجموع وموعد الاستلام.</Empty>
   const send = (e: FormEvent) => {
     e.preventDefault()
     if (name.trim().length < 3) return setErr('اكتب الاسم الذي ستذكره عند الاستلام.')
@@ -73,9 +73,9 @@ export function Shop({ desk }: { desk: Desk }) {
               })}
             </ul>
           </Card>
-          {desk !== 'library' && <OfferRail place={desk} />}
+          {desk !== 'library' && <AdSlot place={desk} />}
         </div>
-        <Card title="سلتك" icon="ShoppingBasket" className="cart-side"><Cart desk={desk} /></Card>
+        <Card title="سلتك" className="cart-side"><Cart desk={desk} /></Card>
       </div>
       {n > 0 && <button type="button" className="cart-bar" onClick={() => setSheet(true)}><span>{count(n, 'قطعة واحدة', 'قطعتان', 'قطع', 'قطعة')}</span><b>عرض السلة</b><strong>{iqd(lineTotal(Object.entries(cart).map(([id, qty]) => ({ id, qty }))))}</strong></button>}
       {sheet && <Sheet title="سلتك" onClose={() => setSheet(false)}><Cart desk={desk} onSent={() => setSheet(false)} /></Sheet>}
@@ -86,7 +86,7 @@ export function Shop({ desk }: { desk: Desk }) {
 function OrderCard({ o }: { o: Order }) {
   const ready = o.status === 2
   return (
-    <Card title={`${DESK_COPY[o.desk].title}، طلب ${o.no}`} icon={({ market: 'ShoppingBasket', library: 'LibraryBig', cafeteria: 'UtensilsCrossed' } as const)[o.desk]} action={<Badge tone={ready ? 'ok' : 'info'} icon={ready ? 'PackageCheck' : 'Clock'}>{ready ? 'جاهز للاستلام' : 'قيد العمل'}</Badge>}>
+    <Card title={`${DESK_COPY[o.desk].title}، طلب ${o.no}`} action={<Badge tone={ready ? 'ok' : 'info'} icon={ready ? 'PackageCheck' : 'Clock'}>{ready ? 'جاهز للاستلام' : 'قيد العمل'}</Badge>}>
       <div className="grid g2">
         <Steps steps={ORDER_STEPS[o.desk]} at={o.status} times={o.times.map((t) => (t ? time(t) : undefined))} />
         <div className="stack">
@@ -106,10 +106,10 @@ export function OrdersPage() {
   const past = mine.filter((o) => o.status === 3)
   return (
     <Page title="طلباتي" sub="كل طلباتك من السوبرماركت والمكتبة والكافتيريا في مكان واحد.">
-      {open.length === 0 && <Card><Empty art="box" title="لا طلبات مفتوحة"><div className="row"><Btn size="sm" onClick={() => navigate('/cafeteria')}>الكافتيريا</Btn><Btn size="sm" kind="soft" onClick={() => navigate('/library')}>المكتبة</Btn></div></Empty></Card>}
+      {open.length === 0 && <Card><Empty icon="Package" title="لا طلبات مفتوحة"><div className="row"><Btn size="sm" onClick={() => navigate('/cafeteria')}>الكافتيريا</Btn><Btn size="sm" kind="soft" onClick={() => navigate('/library')}>المكتبة</Btn></div></Empty></Card>}
       {open.map((o) => <OrderCard key={o.id} o={o} />)}
-      <OfferRail place="orders" />
-      {past.length > 0 && <Card title="طلبات سابقة" icon="Clock"><ul className="list">{past.map((o) => <li key={o.id}><div className="grow"><b>{DESK_COPY[o.desk].title}، طلب {o.no}</b><span>{ago(o.at)}</span></div><b>{iqd(o.total)}</b><Badge tone="ok">استُلم</Badge></li>)}</ul></Card>}
+      <AdSlot place="orders" />
+      {past.length > 0 && <Card title="طلبات سابقة"><ul className="list">{past.map((o) => <li key={o.id}><div className="grow"><b>{DESK_COPY[o.desk].title}، طلب {o.no}</b><span>{ago(o.at)}</span></div><b>{iqd(o.total)}</b><Badge tone="ok">استُلم</Badge></li>)}</ul></Card>}
     </Page>
   )
 }

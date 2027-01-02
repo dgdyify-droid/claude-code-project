@@ -1,17 +1,18 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type PointerEvent as RPointer, type ReactNode } from 'react'
-import { Art, type ArtId } from './Art'
+import { createContext, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type PointerEvent as RPointer, type ReactNode } from 'react'
 import { navigate } from '../lib/router'
 import { Icon, type IconName } from './Icon'
+import { Siraj, type Pose } from './Siraj'
 import { badgePrint } from '../lib/hash'
 import { ROLE_LABEL, type Account } from '../access/types'
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ')
 
-export function Btn({ kind = 'main', size, icon, children, className, ...p }: { kind?: 'main' | 'soft' | 'line' | 'gold' | 'bad'; size?: 'sm'; icon?: IconName } & ButtonHTMLAttributes<HTMLButtonElement>) {
+export function Btn({ kind = 'main', size, icon, go, children, className, ...p }: { kind?: 'main' | 'soft' | 'line' | 'tint' | 'bad'; size?: 'sm'; icon?: IconName; /** The large entry button, with a round arrow at its end. */ go?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" {...p} className={cx('btn', `btn-${kind}`, size && `btn-${size}`, className)}>
+    <button type="button" {...p} className={cx('btn', `btn-${kind}`, size && `btn-${size}`, go && 'go', className)}>
       {icon && <Icon name={icon} size={size ? 16 : 18} />}
       <span>{children}</span>
+      {go && <i><Icon name="ArrowLeft" size={20} /></i>}
     </button>
   )
 }
@@ -42,12 +43,11 @@ export function Link({ to, children, className, ...p }: { to: string; children: 
   )
 }
 
-export function Card({ title, icon, action, tone, children, className, optional }: { title?: ReactNode; icon?: IconName; action?: ReactNode; tone?: 'navy' | 'gold'; children: ReactNode; className?: string; optional?: boolean }) {
+export function Card({ title, action, tone, children, className, optional }: { title?: ReactNode; action?: ReactNode; tone?: 'navy'; children: ReactNode; className?: string; optional?: boolean }) {
   return (
     <section className={cx('card', tone && `card-${tone}`, className)}>
       {title && (
         <header className="card-head">
-          {icon && <span className="card-ico"><Icon name={icon} size={18} /></span>}
           <h2>{title}</h2>
           {optional && <Optional />}
           {action && <div className="card-act">{action}</div>}
@@ -58,8 +58,8 @@ export function Card({ title, icon, action, tone, children, className, optional 
   )
 }
 
-export type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'mute' | 'gold'
-const TONE_ICON: Record<Tone, IconName> = { ok: 'Check', warn: 'Clock', bad: 'TriangleAlert', info: 'Info', mute: 'Minus', gold: 'Award' }
+export type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'mute' | 'tint'
+const TONE_ICON: Record<Tone, IconName> = { ok: 'Check', warn: 'Clock', bad: 'TriangleAlert', info: 'Info', mute: 'Minus', tint: 'Award' }
 export const Badge = ({ tone = 'mute', children, icon }: { tone?: Tone; children: ReactNode; icon?: IconName }) => (
   <span className={`badge t-${tone}`}><Icon name={icon ?? TONE_ICON[tone]} size={14} />{children}</span>
 )
@@ -77,7 +77,7 @@ export const Facts = ({ rows }: { rows: [ReactNode, ReactNode][] }) => (
   <dl className="facts">{rows.map(([k, v], i) => <div key={i}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 )
 
-export function Meter({ value, label, tone }: { value: number; label: string; tone?: 'gold' | 'ok' }) {
+export function Meter({ value, label, tone }: { value: number; label: string; tone?: 'ok' }) {
   return <div className={cx('meter', tone && `m-${tone}`)} role="img" aria-label={`${label}: ${value}%`}><i style={{ width: `${Math.min(100, value)}%` }} /></div>
 }
 
@@ -110,6 +110,21 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
       <label htmlFor={id}>{label}</label>
       {children({ id, 'aria-invalid': !!error, 'aria-describedby': `${id}-h` })}
       <small id={`${id}-h`} role={error ? 'alert' : undefined}>{error || hint}</small>
+    </div>
+  )
+}
+
+/** One glass input line: icon, thin divider, text. Passwords get a show button. */
+export function Pill({ icon, label, error, secret, ...p }: { icon: IconName; label: string; error?: string; secret?: boolean } & InputHTMLAttributes<HTMLInputElement>) {
+  const [show, setShow] = useState(false)
+  return (
+    <div className="stack-s">
+      <div className={`pill ${error ? 'bad' : ''}`}>
+        <Icon name={icon} size={22} />
+        <input {...p} aria-label={label} placeholder={label} aria-invalid={!!error} type={secret && !show ? 'password' : 'text'} autoComplete="off" spellCheck={false} />
+        {secret && <button type="button" aria-label={show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} aria-pressed={show} onClick={() => setShow(!show)}><Icon name={show ? 'EyeOff' : 'Eye'} size={21} /></button>}
+      </div>
+      {error && <small className="err" role="alert">{error}</small>}
     </div>
   )
 }
@@ -183,8 +198,8 @@ export function Qty({ value, onChange, name }: { value: number; onChange: (n: nu
   )
 }
 
-export const Empty = ({ icon, art, title, children }: { icon?: IconName; art?: ArtId; title: string; children?: ReactNode }) => (
-  <div className="empty">{art ? <Art id={art} size={104} /> : icon && <Icon name={icon} size={30} />}<b>{title}</b>{children && <div>{children}</div>}</div>
+export const Empty = ({ icon, pose, title, children }: { icon?: IconName; pose?: Pose; title: string; children?: ReactNode }) => (
+  <div className="empty">{pose ? <Siraj pose={pose} /> : icon && <Icon name={icon} size={30} />}<b>{title}</b>{children && <div>{children}</div>}</div>
 )
 
 /** Role badge with a short account fingerprint, so staff can tell isolated accounts apart at a glance. */
@@ -204,6 +219,11 @@ export function useNow(ms: number) {
   }, [ms])
   return now
 }
+
+/** A titled row above a list, with a count and one link to the rest. */
+export const Sec = ({ title, count, action, children }: { title: string; count?: number; action?: ReactNode; children: ReactNode }) => (
+  <section className="sec"><header><h2>{title}</h2>{!!count && <span className="cnt">{count}</span>}{action}</header>{children}</section>
+)
 
 export function Page({ title, sub, action, optional, children }: { title: string; sub?: ReactNode; action?: ReactNode; optional?: boolean; children: ReactNode }) {
   return (

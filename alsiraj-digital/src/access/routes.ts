@@ -71,13 +71,15 @@ export function resolveRoute(path: string, a: Account | null, onboarded: boolean
   return route.secret ? { kind: 'missing' } : { kind: 'denied', route }
 }
 
-/** Four thumb-reach shortcuts per account; everything else lives in the drawer. */
+/** Thumb-reach shortcuts per account. The one in the middle of the bar is the raised button; the rest is under «المزيد». */
 export function tabsFor(a: Account): RouteDef[] {
   const paths = a.role === 'guest' ? ['/', '/tour', '/departments']
-    : a.alumni ? ['/', '/alumni-card', '/referral', '/career']
+    : a.alumni ? ['/', '/referral', '/alumni-card', '/career']
     : isEnrolled(a) ? ['/', '/tour', '/id', '/market']
-    : a.role === 'faculty' ? ['/', '/group', '/id', '/compose']
-    : a.role === 'executive' ? ['/', '/notify', '/receipts', '/vault']
+    : a.role === 'faculty' ? ['/', '/group', '/compose', '/id']
+    : a.role === 'executive' ? ['/', '/receipts', '/notify', '/vault']
     : ['/', '/stock', '/id', '/lost']
   return paths.map((p) => ROUTES.find((r) => r.path === p)!)
 }
+/** Names short enough for a tab, a tile or a ring. */
+export const SHORT: Record<string, string> = { '/market': 'السوق', '/id': 'الهوية', '/alumni-card': 'بطاقتي', '/referral': 'الإحالة', '/career': 'الفرص', '/compose': 'تنبيه', '/receipts': 'الوصولات', '/vault': 'الخزنة', '/audit': 'السجل', '/stock': 'الأصناف', '/tour': 'الحرم', '/departments': 'الأقسام', '/group': 'القروب', '/notify': 'تنبيه', '/lost': 'المفقودات', '/activation': 'التفعيل', '/collections': 'الأقساط', '/alerts': 'التنبيهات', '/exams': 'الامتحانات', '/clearance': 'التخرج', '/ratings': 'التقييم', '/tickets': 'الصيانة', '/partners': 'المعرض', '/ops': 'المرافق', '/growth': 'الإعلانات', '/offers': 'العروض', '/schedule': 'محاضراتي', '/orders': 'طلباتي' }

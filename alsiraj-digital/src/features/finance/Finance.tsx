@@ -16,7 +16,7 @@ export function ReceiptsPage() {
   return (
     <Page title="مطابقة الوصولات" sub="يُدخل الطالب رقم الوصل، وتقارنه المالية بسجل الشباك قبل تغيير حالته.">
       {!confirm && <Callout>عرض للاطلاع فقط. تأكيد الوصولات من صلاحية إدارة الشؤون المالية.</Callout>}
-      <Card title="الوصولات" icon="ReceiptText" action={<Chips label="تصفية" value={f} onChange={setF} options={[{ value: 'review', label: `بانتظار المطابقة (${receipts.filter((r) => r.status === 'review').length})` }, { value: 'done', label: 'المنتهية' }]} />}>
+      <Card title="الوصولات" action={<Chips label="تصفية" value={f} onChange={setF} options={[{ value: 'review', label: `بانتظار المطابقة (${receipts.filter((r) => r.status === 'review').length})` }, { value: 'done', label: 'المنتهية' }]} />}>
         {list.length === 0 && <Empty icon="FileCheck2" title={f === 'review' ? 'لا وصولات بانتظار المطابقة' : 'لم تُطابق وصولات بعد'} />}
         <ul className="list">
           {list.map((r) => (
@@ -42,7 +42,7 @@ export function CollectionsPage() {
   return (
     <Page title="الأقساط والتذكيرات" sub="تذكيرات الاستحقاق، ومن أكد الاطلاع عليها.">
       <Card><div className="stats"><Stat label="المحصَّل من المستحق" value={iqdShort(TOTALS.collected)} /><Stat label="المتبقي من المستحق" value={iqdShort(TOTALS.billed - TOTALS.collected)} /></div></Card>
-      <Card title="حسابات الطلبة التجريبية" icon="UsersRound">
+      <Card title="حسابات الطلبة التجريبية">
         <ul className="list">
           {rows.map(({ a, next, left }) => (
             <li key={a.id}>

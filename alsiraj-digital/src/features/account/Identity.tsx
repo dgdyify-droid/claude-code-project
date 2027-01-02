@@ -38,13 +38,13 @@ export function IdPage() {
           <footer><bdi dir="ltr">{me.uid}</bdi><b><Icon name="DoorOpen" size={17} />للدخول فقط</b></footer>
         </article>
         <div className="stack grid">
-          <Card title="صلاحية الدخول" icon="ShieldCheck">
+          <Card title="صلاحية الدخول">
             {stu && act && <div className="row"><span>التفعيل السنوي</span><Badge tone={ACT[act.status][0]}>{ACT[act.status][1]}</Badge></div>}
             {stu && act?.status !== 'active' && <Callout tone="warn">الدخول مسموح مؤقتًا إلى حين اكتمال التفعيل. <Link to="/activation">أكمل التفعيل</Link></Callout>}
             <p className="sub">لا تحتوي البطاقة على محفظة أو رصيد أو وسيلة دفع. كل مشتريات الحرم تُدفع نقدًا عند الاستلام.</p>
             <Btn icon="QrCode" onClick={gateScan}>محاكاة المسح عند البوابة</Btn>
           </Card>
-          <Card title="سجل دخولك" icon="Clock">
+          <Card title="سجل دخولك">
             {passes.length === 0 ? <Empty icon="DoorOpen" title="لم تدخل بعد">يظهر هنا كل مسح عند البوابة.</Empty> : <ul className="list">{passes.slice(0, 5).map((p) => <li key={p.id}><div className="grow"><b>البوابة الرئيسية</b><span>{ago(p.at)}</span></div><span className="sub">{time(p.at)}</span></li>)}</ul>}
           </Card>
         </div>
@@ -72,14 +72,14 @@ export function ReferralPage() {
       <div className="grid g21">
         <Card tone="navy">
           <div className="hero-num"><span>خصم رمزك الحالي</span><strong>{rate}%</strong></div>
-          {r ? <><code className="code big" dir="ltr">{r.code}</code><div className="row"><Btn kind="gold" icon="FileText" onClick={() => copy(r.code)}>نسخ الرمز</Btn></div></> : <Btn kind="gold" icon="Gift" onClick={generateCode}>توليد رمز الإحالة</Btn>}
+          {r ? <><code className="code big" dir="ltr">{r.code}</code><div className="row"><Btn kind="tint" icon="FileText" onClick={() => copy(r.code)}>نسخ الرمز</Btn></div></> : <Btn kind="tint" icon="Gift" onClick={generateCode}>توليد رمز الإحالة</Btn>}
           <p className="sub">يُدخل الطالب الجديد الرمز في صفحة التسجيل ضمن المرحلة الأولى.</p>
         </Card>
-        <Card title="درجات الخصم" icon="Award">
+        <Card title="درجات الخصم">
           <ol className="tiers">{TIERS.map(([p, l]) => <li key={p} className={p === rate ? 'on' : ''} aria-current={p === rate ? 'true' : undefined}><strong>{p}%</strong><span>{l}</span>{p === rate && <Badge tone="info" icon="Check">درجتك</Badge>}</li>)}</ol>
         </Card>
       </div>
-      <Card title="من استخدم رمزك" icon="UsersRound">
+      <Card title="من استخدم رمزك">
         {!r?.uses.length ? <Empty icon="UsersRound" title="لم يُستخدم رمزك بعد">شاركه مع من ينوي التسجيل هذا العام.</Empty> : <ul className="list">{r.uses.map((u, i) => <li key={i}><div className="grow"><b>{u.name}</b><span>{ago(u.at)}</span></div><Badge tone="ok">خصم {u.rate}%</Badge></li>)}</ul>}
       </Card>
     </Page>
@@ -93,11 +93,11 @@ export function AlumniCardPage() {
   const [preview, setPreview] = useState(false)
   const done = clear ? Object.values(clear).filter((x) => x === 'done').length : 0
   const issued = !!me.alumni
-  const gold = issued || preview
+  const out = issued || preview
   return (
     <Page title="بطاقة الخريج الدائمة" sub={issued ? 'بطاقة مدى الحياة تحمل رمز الخصم 5%.' : 'تصدر عند اكتمال إجراءات التخرج، ومعها رمز الخصم 5%.'}>
       <div className="id-wrap wide">
-        <article className={`alum ${gold ? 'gold' : ''}`} aria-label="بطاقة الخريج" key={String(gold)}>
+        <article className={`alum ${out ? 'out' : ''}`} aria-label="بطاقة الخريج" key={String(out)}>
           <Emblem />
           <header><img src={seal} alt="" width="56" height="56" /><div><b>جامعة السراج الأهلية</b><span>بطاقة الخريج الدائمة</span></div></header>
           <div><h2>{me.name}</h2><span>{me.dept}</span></div>
@@ -107,14 +107,14 @@ export function AlumniCardPage() {
           </footer>
           {!issued && <em>{preview ? 'معاينة قبل الإصدار' : 'قيد الإصدار'}</em>}
         </article>
-        <Card title={issued ? 'مزايا البطاقة' : 'ما بقي قبل الإصدار'} icon={issued ? 'Award' : 'ClipboardCheck'}>
+        <Card title={issued ? 'مزايا البطاقة' : 'ما بقي قبل الإصدار'}>
           {issued ? <>
             <ul className="ticks"><li><Icon name="Check" size={18} />رمز خصم 5% لكل طالب جديد</li><li><Icon name="Check" size={18} />فرص التوظيف المخصصة للخريجين</li><li><Icon name="Check" size={18} />دعوات المعرض السنوي</li></ul>
             {r && <Btn icon="Gift" onClick={() => copy(r.code)}>نسخ رمز الخصم</Btn>}
           </> : <>
             <Steps steps={[`إكمال الإجراءات (${done} من ${CLEARANCE.length})`, 'إصدار البطاقة', 'تفعيل رمز 5%']} at={done === CLEARANCE.length ? 1 : 0} />
             <div className="row">
-              {done === CLEARANCE.length ? <Btn kind="gold" icon="Award" onClick={graduate}>إصدار البطاقة الآن</Btn> : <Btn icon="ClipboardCheck" onClick={() => navigate('/clearance')}>متابعة الإجراءات</Btn>}
+              {done === CLEARANCE.length ? <Btn kind="tint" icon="Award" onClick={graduate}>إصدار البطاقة الآن</Btn> : <Btn icon="ClipboardCheck" onClick={() => navigate('/clearance')}>متابعة الإجراءات</Btn>}
               <Btn kind="soft" icon={preview ? 'EyeOff' : 'Eye'} onClick={() => { setPreview(!preview); toast(preview ? 'عدت إلى الحالة الحالية' : 'هذه بطاقتك بعد التخرج', undefined, 'info') }}>{preview ? 'إخفاء المعاينة' : 'معاينة بعد التخرج'}</Btn>
             </div>
           </>}
@@ -149,7 +149,7 @@ export function ClearancePage() {
         </Card>
         <Card tone="navy">
           <div className="hero-num"><span>المكتمل</span><strong>{done} من {CLEARANCE.length}</strong></div>
-          <Btn kind="gold" icon="Award" disabled={done < CLEARANCE.length} onClick={graduate}>إصدار بطاقة الخريج</Btn>
+          <Btn kind="tint" icon="Award" disabled={done < CLEARANCE.length} onClick={graduate}>إصدار بطاقة الخريج</Btn>
           {!paid && <p className="sub">للتجربة: سجّل تسديد القسط الأخير من حساب «المالية»، صفحة الأقساط والتذكيرات.</p>}
         </Card>
       </div>

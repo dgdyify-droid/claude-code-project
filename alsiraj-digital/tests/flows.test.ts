@@ -156,7 +156,7 @@ describe('notice to one student', () => {
 
 describe('offers and instructions', () => {
   it('lets the administration alone add an ad, and a student save it', () => {
-    const ad = { sponsorId: 'sp1', title: 'حقيبة', line: '', price: 10, art: 'bag' as const, place: 'home' as const }
+    const ad = { sponsorId: 'sp1', title: 'حقيبة', line: '', price: 10, image: 'watch', place: 'home' as const }
     as('s1'); expect(act.addOffer(ad)).toBe(false)
     as('ex'); expect(act.addOffer(ad)).toBe(true)
     const id = st().offers[0].id
@@ -164,6 +164,19 @@ describe('offers and instructions', () => {
     expect(st().savedOffers).toContain(`s1:${id}`)
     act.saveOffer(id)
     expect(st().savedOffers).not.toContain(`s1:${id}`)
+  })
+  it('starts with one sample ad that a student can hide for good', () => {
+    expect(seed().offers).toHaveLength(1)
+    const id = st().offers[0].id
+    as('fc'); act.hideOffer(id)
+    expect(st().hiddenOffers).toEqual([])
+    as('s1'); act.hideOffer(id)
+    expect(st().hiddenOffers).toEqual([`s1:${id}`])
+  })
+  it('finds an account by phone or university number, never the visitor', () => {
+    expect(act.findAccount(' sj25-20288 ')?.id).toBe('s2')
+    expect(act.findAccount('٠٧٨٠٥٥٥٠١٢٨')?.id).toBe('s2')
+    for (const x of ['', 'guest', '0770']) expect(act.findAccount(x)).toBeUndefined()
   })
   it('skips every instruction with one press, and brings them back on request', () => {
     as('s1'); useStore.setState({ guided: [], onboarded: { s1: false } })

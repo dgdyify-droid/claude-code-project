@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Art } from '../../components/Art'
 import { Icon } from '../../components/Icon'
+import { Sticker } from '../../components/Siraj'
 import { Badge, Btn, Callout, Card, Empty, Field, Page } from '../../components/ui'
 import { isEnrolled, STAGE_LABEL } from '../../access/types'
 import { deptOf } from '../../data/departments'
@@ -20,7 +20,7 @@ function Preview({ kind, title, body }: { kind: DirectKind; title: string; body:
       <div>
         <span className="ghost" /><span className="ghost big" /><span className="ghost" /><span className="ghost big" />
         <div key={kind} className={`mini m-${kind}`}>
-          {kind === 'congrats' ? <Art id="f-grad" size={92} /> : <Icon name={k.icon} size={kind === 'urgent' ? 44 : 22} />}
+          {kind === 'congrats' ? <Sticker id="f-grad" /> : <Icon name={k.icon} size={kind === 'urgent' ? 44 : 22} />}
           <b>{title || k.title}</b><span>{body || k.body}</span>
         </div>
       </div>
@@ -55,27 +55,27 @@ export function NotifyPage() {
     <Page title="تنبيه لطالب محدد" sub="يصل إلى طالب واحد فقط، ويظهر على شاشته بالنمط الذي تختاره.">
       <div className="grid g21">
         <div className="stack grid">
-          <Card title="الطالب" icon="UserRound" action={to && <Btn size="sm" kind="line" onClick={() => setTo(null)}>تغيير</Btn>}>
-            {to ? <div className="who"><span className="avatar"><Icon name="UserRound" size={24} /></span><div><b>{to.name}</b><span>{to.dept}، {STAGE_LABEL[to.stage]}</span><small className="muted" dir="ltr">{to.uid}</small></div></div> : <>
+          <Card title="الطالب" action={to && <Btn size="sm" kind="line" onClick={() => setTo(null)}>تغيير</Btn>}>
+            {to ? <div className="who"><span className="ico"><Icon name="UserRound" size={22} /></span><div><b>{to.name}</b><span>{to.dept}، {STAGE_LABEL[to.stage]}</span><small className="muted" dir="ltr">{to.uid}</small></div></div> : <>
               <label className="search"><Icon name="Search" size={18} /><input type="search" placeholder="الاسم أو القسم أو الرقم الجامعي" aria-label="ابحث عن طالب" value={q} onChange={(e) => setQ(e.target.value)} /></label>
               {list.length === 0 ? <Empty icon="Search" title="لا طالب بهذا الاسم" /> : <div className="found-list">{list.map((p) => <button key={p.id} type="button" onClick={() => { setTo(p); setErr({ ...err, to: undefined }) }}><span className="ico"><Icon name="UserRound" /></span><div><b>{p.name}</b><small>{deptOf(p.dept)?.short}، {STAGE_LABEL[p.stage].replace('المرحلة ', '')}</small></div><small dir="ltr">{p.uid}</small></button>)}</div>}
               {err.to && <small className="err" role="alert">{err.to}</small>}
             </>}
           </Card>
-          <Card title="نمط التنبيه" icon="BellRing">
+          <Card title="نمط التنبيه">
             <div className="kinds" role="group" aria-label="نمط التنبيه">{KINDS.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => choose(k)}><i className={`k-${k}`}><Icon name={DIRECT_KIND[k].icon} size={19} /></i><b>{DIRECT_KIND[k].label}</b><small>{DIRECT_KIND[k].hint}</small></button>)}</div>
             <Field label="العنوان" error={err.title}>{(p) => <input {...p} maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
             <Field label="النص" error={err.body}>{(p) => <textarea {...p} maxLength={240} value={body} onChange={(e) => setBody(e.target.value)} />}</Field>
           </Card>
         </div>
-        <Card title="كما يراه الطالب" icon="Smartphone"><Preview kind={kind} title={title} body={body} /><Btn icon="Send" className="wide" onClick={send}>{to ? `إرسال إلى ${to.name.split(' ')[0]}` : 'إرسال التنبيه'}</Btn></Card>
+        <Card title="كما يراه الطالب"><Preview kind={kind} title={title} body={body} /><Btn icon="Send" className="wide" onClick={send}>{to ? `إرسال إلى ${to.name.split(' ')[0]}` : 'إرسال التنبيه'}</Btn></Card>
       </div>
-      <Card title="ما أُرسل" icon="ScrollText">
-        {sent.length === 0 ? <Empty art="megaphone" title="لم تُرسل تنبيهات بعد" /> : (
+      <Card title="ما أُرسل">
+        {sent.length === 0 ? <Empty icon="Megaphone" title="لم تُرسل تنبيهات بعد" /> : (
           <ul className="list">
             {sent.map((d) => (
               <li key={d.id}>
-                <span className={`ico k-${d.kind}`} style={{ color: '#fff' }}><Icon name={DIRECT_KIND[d.kind].icon} /></span>
+                <span className={`ico k-${d.kind}`}><Icon name={DIRECT_KIND[d.kind].icon} /></span>
                 <div className="grow"><b>{d.title}</b><span>{d.toName}، {ago(d.at)}</span></div>
                 <Badge tone={d.ackAt ? 'ok' : d.shownAt ? 'info' : 'mute'} icon={d.ackAt ? 'Check' : d.shownAt ? 'Eye' : 'Send'}>{d.ackAt ? 'أكّد الاطلاع' : d.shownAt ? 'ظهر على شاشته' : 'أُرسل'}</Badge>
                 {accounts[d.to] && !d.ackAt && <Btn size="sm" kind="soft" onClick={() => signIn(d.to)}>عاينه بحسابه</Btn>}

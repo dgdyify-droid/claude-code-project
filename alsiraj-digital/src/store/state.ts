@@ -46,6 +46,7 @@ export interface State {
   offers: Offer[]
   /** `${accountId}:${offerId}` */
   savedOffers: string[]
+  hiddenOffers: string[]
   posts: Post[]
   lost: LostItem[]
   direct: Direct[]
@@ -54,7 +55,7 @@ export interface State {
   gate: GatePass[]
   audit: AuditEntry[]
 }
-export const VERSION = 4
+export const VERSION = 5
 
 /** Each entry's fingerprint covers the one before it, so an edited row breaks the chain. */
 export function chainAudit(prev: AuditEntry | undefined, e: Omit<AuditEntry, 'hash'>): AuditEntry {
@@ -131,6 +132,7 @@ export function seed(now = Date.now()): State {
     slots: seedSlots(),
     offers: seedOffers(now),
     savedOffers: [],
+    hiddenOffers: [],
     posts: seedPosts(now),
     lost: seedLost(now),
     direct: [],

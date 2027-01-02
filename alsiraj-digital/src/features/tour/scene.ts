@@ -360,7 +360,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: TourOptions): TourS
   }
   setNight(opts.night)
 
-  const ringMat = keep(new THREE.MeshBasicMaterial({ color: 0xf2c65a, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })), ring = new THREE.Mesh(keep(new THREE.RingGeometry(0.975, 1, 120).rotateX(-Math.PI / 2)), ringMat); ring.visible = false; scene.add(ring)
+  const ringMat = keep(new THREE.MeshBasicMaterial({ color: 0x00b4d8, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })), ring = new THREE.Mesh(keep(new THREE.RingGeometry(0.975, 1, 120).rotateX(-Math.PI / 2)), ringMat); ring.visible = false; scene.add(ring)
 
   /* ---- camera moves ---- */
   const HOME = { pos: V(-62, 74, 132), target: V(2, 0, 0) }

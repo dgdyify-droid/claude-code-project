@@ -8,8 +8,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "art": "node tools/render-art.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^6.0.2",

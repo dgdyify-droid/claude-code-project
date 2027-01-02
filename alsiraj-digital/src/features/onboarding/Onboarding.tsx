@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react'
-import { Art, type ArtId } from '../../components/Art'
 import { Icon, type IconName } from '../../components/Icon'
 import { Qr } from '../../components/Qr'
 import { ThemeBtn } from '../../components/Shell'
@@ -86,12 +85,12 @@ function PrivacyStep({ done, isDone }: StepProps) {
   )
 }
 
-const STEPS: { art: ArtId; title: string; text: string; C: (p: StepProps) => ReactNode }[] = [
-  { art: 'idcard', title: 'هويتك لدخول الحرم فقط', text: 'أظهر الرمز عند البوابة. لا تحمل الهوية رصيدًا ولا محفظة ولا أي وسيلة دفع.', C: PassStep },
-  { art: 'coins', title: 'التفعيل مرة كل عام دراسي', text: 'الرسم يُدفع خارج التطبيق، ثم تُدخل رقم الوصل وتتابع الحالة هنا.', C: FeeStep },
-  { art: 'basket', title: 'طلبك في كيس قبل أن تصل', text: 'جرّب دورة شباك الطلبات السريعة من الإرسال إلى الاستلام.', C: PickupStep },
-  { art: 'bell', title: 'التنبيه لا يضيع', text: 'كل تنبيه يحتاج تأكيد قراءة، حتى تعرف الجامعة أنه وصلك.', C: AlertStep },
-  { art: 'keys', title: 'حسابك معزول عن غيرك', text: 'كل دور يرى ما يحتاجه لعمله فقط، وكل اطلاع مسجَّل.', C: PrivacyStep },
+const STEPS: { icon: IconName; title: string; text: string; C: (p: StepProps) => ReactNode }[] = [
+  { icon: 'QrCode', title: 'هويتك لدخول الحرم فقط', text: 'أظهر الرمز عند البوابة. لا تحمل الهوية رصيدًا ولا محفظة ولا أي وسيلة دفع.', C: PassStep },
+  { icon: 'ReceiptText', title: 'التفعيل مرة كل عام دراسي', text: 'الرسم يُدفع خارج التطبيق، ثم تُدخل رقم الوصل وتتابع الحالة هنا.', C: FeeStep },
+  { icon: 'ShoppingBasket', title: 'طلبك في كيس قبل أن تصل', text: 'جرّب دورة شباك الطلبات السريعة من الإرسال إلى الاستلام.', C: PickupStep },
+  { icon: 'BellRing', title: 'التنبيه لا يضيع', text: 'كل تنبيه يحتاج تأكيد قراءة، حتى تعرف الجامعة أنه وصلك.', C: AlertStep },
+  { icon: 'ShieldCheck', title: 'حسابك معزول عن غيرك', text: 'كل دور يرى ما يحتاجه لعمله فقط، وكل اطلاع مسجَّل.', C: PrivacyStep },
 ]
 
 export function Onboarding() {
@@ -102,12 +101,12 @@ export function Onboarding() {
   const last = i === STEPS.length - 1
   return (
     <div className="welcome ob">
-      <div className="amb" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="discs" aria-hidden="true"><i /><i /><i /><i /></div>
       <header><b>أهلًا {me.name.split(' ')[0]}</b><div className="row"><Btn size="sm" kind="line" onClick={() => finishOnboarding(true)}>تخطي الكل</Btn><ThemeBtn /></div></header>
       <section className="ob-card" aria-label="الجولة التعريفية">
         <div className="ob-bar" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={i + 1} aria-label="تقدم الجولة">{STEPS.map((_, k) => <i key={k} className={done[k] ? 'on' : k === i ? 'cur' : ''} />)}</div>
         <div key={i} className="ob-body">
-          <div className="who"><Art id={s.art} size={84} /><div><h1>{s.title}</h1></div></div>
+          <span className="ico"><Icon name={s.icon} size={28} /></span><h1>{s.title}</h1>
           <p>{s.text}</p>
           <s.C done={() => setDone((d) => ({ ...d, [i]: true }))} isDone={!!done[i]} />
         </div>

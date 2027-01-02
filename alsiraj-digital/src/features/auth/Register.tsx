@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Icon } from '../../components/Icon'
-import { Btn, Callout, Chips, Facts, Field } from '../../components/ui'
+import { Btn, Callout, Chips, Facts, Field, Pill } from '../../components/ui'
 import { DEPTS } from '../../data/accounts'
 import { ACTIVATION_FEE, tuitionOf } from '../../data/finance'
 import { STAGE_LABEL, type Stage } from '../../access/types'
@@ -9,7 +9,7 @@ import { findReferrer, register } from '../../store/actions'
 import { toast } from '../../store/toast'
 
 const STEPS = ['بياناتك', 'الدراسة', 'التحقق', 'المراجعة']
-type Form = { name: string; phone: string; dept: string; stage: Stage; shift: string; code: string; otp: string; agree: boolean }
+type Form = { name: string; phone: string; dept: string; stage: Stage; shift: string; code: string; otp: string; pass: string; agree: boolean }
 
 /** Pure so the rules can be tested without rendering the form. */
 export function validate(step: number, f: Form, sentOtp: string): Partial<Record<keyof Form, string>> {
@@ -22,14 +22,17 @@ export function validate(step: number, f: Form, sentOtp: string): Partial<Record
     if (!f.dept) e.dept = 'اختر القسم.'
     if (f.stage === 1 && f.code.trim() && !findReferrer(f.code)) e.code = 'لم نجد هذا الرمز. راجعه أو اترك الحقل فارغًا.'
   }
-  if (step === 2 && latinDigits(f.otp).trim() !== sentOtp) e.otp = 'الرمز غير مطابق للرمز التجريبي الظاهر أعلاه.'
+  if (step === 2) {
+    if (latinDigits(f.otp).trim() !== sentOtp) e.otp = 'الرمز غير مطابق للرمز التجريبي الظاهر أعلاه.'
+    if (f.pass.length < 4) e.pass = 'اختر كلمة مرور من 4 أحرف على الأقل.'
+  }
   if (step === 3 && !f.agree) e.agree = 'التأكيد مطلوب لإكمال التسجيل.'
   return e
 }
 
-export function Register({ onBack }: { onBack: () => void }) {
+export function Register({ onBack, onLogin }: { onBack: () => void; onLogin: () => void }) {
   const [step, setStep] = useState(0)
-  const [f, setF] = useState<Form>({ name: '', phone: '', dept: '', stage: 1, shift: 'صباحي', code: '', otp: '', agree: false })
+  const [f, setF] = useState<Form>({ name: '', phone: '', dept: '', stage: 1, shift: 'صباحي', code: '', otp: '', pass: '', agree: false })
   const [err, setErr] = useState<Partial<Record<keyof Form, string>>>({})
   const [otp] = useState(() => String(1000 + Math.floor(Math.random() * 9000)))
   const put = <K extends keyof Form>(k: K, v: Form[K]) => { setF((x) => ({ ...x, [k]: v })); setErr((x) => ({ ...x, [k]: undefined })) }
@@ -41,7 +44,7 @@ export function Register({ onBack }: { onBack: () => void }) {
     const e = validate(step, f, otp)
     setErr(e)
     if (Object.keys(e).length) return toast('راجع الحقول المؤشرة', Object.values(e)[0], 'warn')
-    if (step === 3) return register({ ...f, phone: latinDigits(f.phone) })
+    if (step === 3) return register({ name: f.name, phone: latinDigits(f.phone), dept: f.dept, stage: f.stage, shift: f.shift, code: f.code })
     setStep(step + 1)
     if (step === 1) toast('أُنشئ رمز تحقق تجريبي', `الرمز: ${otp}`, 'info')
     else toast('حُفظت الخطوة', `التالي: ${STEPS[step + 1]}`, 'info')
@@ -50,7 +53,7 @@ export function Register({ onBack }: { onBack: () => void }) {
   return (
     <form className="welcome-panel" onSubmit={next} noValidate>
       <div className="row spread">
-        <h2>تسجيل طالب جديد</h2>
+        <h2>طالب جديد</h2>
         <button type="button" className="text-btn" onClick={() => (step ? setStep(step - 1) : onBack())}><Icon name="ArrowRight" size={18} />{step ? 'الخطوة السابقة' : 'رجوع'}</button>
       </div>
       <ol className="reg-steps" aria-label="خطوات التسجيل">
@@ -58,7 +61,7 @@ export function Register({ onBack }: { onBack: () => void }) {
       </ol>
 
       {step === 0 && <>
-        <Callout>هذا نموذج أولي وليس التسجيل الرسمي في الجامعة. اكتب اسمًا ورقمًا وهميين. ما تكتبه يبقى في متصفحك ولا يُرسل إلى أي خادم.</Callout>
+        <Callout>نسخة عرض وليست التسجيل الرسمي. اكتب اسمًا ورقمًا وهميين، ويبقيان في متصفحك فقط.</Callout>
         <Field label="الاسم الكامل" hint="يُستخدم للمناداة عند شباك الاستلام." error={err.name}>{(p) => <input {...p} autoComplete="name" value={f.name} onChange={(e) => put('name', e.target.value)} />}</Field>
         <Field label="رقم الهاتف" hint="مثال: 07705550100" error={err.phone}>{(p) => <input {...p} inputMode="tel" autoComplete="tel" dir="ltr" style={{ textAlign: 'right' }} value={f.phone} onChange={(e) => put('phone', e.target.value)} />}</Field>
       </>}
@@ -77,8 +80,9 @@ export function Register({ onBack }: { onBack: () => void }) {
       </>}
 
       {step === 2 && <>
-        <Callout>لا تُرسل رسائل حقيقية في هذا النموذج. رمز التحقق التجريبي هو <b dir="ltr">{otp}</b></Callout>
+        <Callout>لا تُرسل رسائل حقيقية هنا. رمز التحقق التجريبي هو <b dir="ltr">{otp}</b></Callout>
         <Field label="رمز التحقق" error={err.otp}>{(p) => <input {...p} inputMode="numeric" maxLength={4} dir="ltr" className="otp" value={f.otp} onChange={(e) => put('otp', e.target.value)} />}</Field>
+        <div className="field"><span className="label">كلمة المرور</span><Pill icon="LockKeyhole" label="اختر كلمة مرور" secret value={f.pass} error={err.pass} onChange={(e) => put('pass', e.target.value)} /><small>للعرض فقط ولا تُحفظ، فلا تكتب كلمة تستخدمها في مكان آخر.</small></div>
       </>}
 
       {step === 3 && <>
@@ -86,7 +90,8 @@ export function Register({ onBack }: { onBack: () => void }) {
         <label className="check"><input type="checkbox" checked={f.agree} onChange={(e) => put('agree', e.target.checked)} /><span>أفهم أن رسم التفعيل السنوي {iqd(ACTIVATION_FEE)} يُدفع عند شباك المالية، وليس داخل التطبيق.</span></label>
         {err.agree && <small className="err" role="alert">{err.agree}</small>}
       </>}
-      <Btn type="submit" className="wide">{step === 3 ? 'إنشاء الحساب وبدء الجولة' : 'متابعة'}</Btn>
+      <Btn go type="submit" className="wide">{step === 3 ? 'إنشاء الحساب' : 'متابعة'}</Btn>
+      {step === 0 && <p className="swap">لديك حساب؟ <button type="button" className="text-btn" onClick={onLogin}>تسجيل الدخول</button></p>}
     </form>
   )
 }

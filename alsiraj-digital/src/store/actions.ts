@@ -5,9 +5,9 @@ import { DESK_COPY, itemById, lineTotal, ORDER_STEPS, type Order, type OrderStat
 import { ALERT_KIND, alertReaches, CLEARANCE, type Alert, type ClearanceId } from '../data/academics'
 import { PLACE_LABEL, SCHOOL_STEPS, type Offer, type Sponsor } from '../data/growth'
 import { DIRECT_KIND, matchesFor, POST_KIND, postReaches, type Direct, type DirectoryRow, type LostItem, type Post } from '../data/community'
-import type { FaceId } from '../components/Art'
+import type { FaceId } from '../data/community'
 import { TICKET_STEPS, type Ticket } from '../data/services'
-import { count, iqd, num } from '../lib/format'
+import { count, iqd, num, latinDigits } from '../lib/format'
 import { navigate } from '../lib/router'
 import { getMe, useStore } from './index'
 import { activationRef, chainAudit, newCode, seed, type AuditEntry, type State } from './state'
@@ -54,6 +54,11 @@ export function signIn(id: string) {
   if (a.role === 'guest') return void toast('أهلًا بك زائرًا', 'تصفّح الحرم والأقسام دون حساب.', 'info')
   log('دخول إلى الحساب', a.title)
   toast(`أنت الآن في حساب: ${a.title}`, a.name, 'info')
+}
+/** Sign-in by phone or university number. The prototype has no server, so the password is never checked or stored. */
+export function findAccount(login: string) {
+  const q = latinDigits(login).replace(/\s/g, '').toUpperCase()
+  return q ? Object.values(get().accounts).find((a) => a.role !== 'guest' && (a.uid.toUpperCase() === q || a.phone.replace(/\s/g, '') === q)) : undefined
 }
 export function signOut() {
   const guest = getMe()?.role === 'guest'
@@ -473,6 +478,13 @@ export function saveOffer(id: string) {
   }))
   toast(on ? 'أُزيل العرض من محفوظاتك' : 'حُفظ العرض', on ? undefined : 'تجده في صفحة عروض المتاجر.', on ? 'info' : 'ok')
 }
+/** The ad leaves that student's pages for good and stays in the offers page. */
+export function hideOffer(id: string) {
+  const me = getMe()
+  if (!can(me, 'offer.view')) return
+  set((s) => ({ hiddenOffers: [...s.hiddenOffers, `${me!.id}:${id}`] }))
+  toast('أُخفي الإعلان', 'لن يظهر لك مرة أخرى.', 'info')
+}
 export function toggleOffer(id: string) {
   if (!allow('growth.manage', 'إدارة إعلان')) return
   const o = get().offers.find((x) => x.id === id)!
@@ -480,7 +492,7 @@ export function toggleOffer(id: string) {
   log('تعديل إعلان', `${o.title}: ${o.active ? 'موقوف' : 'ظاهر'}`)
   toast(o.active ? 'أُوقف الإعلان' : 'ظهر الإعلان للطلبة', o.title, o.active ? 'warn' : 'ok')
 }
-export function addOffer(o: Pick<Offer, 'sponsorId' | 'title' | 'line' | 'price' | 'was' | 'art' | 'place'>): boolean {
+export function addOffer(o: Pick<Offer, 'sponsorId' | 'title' | 'line' | 'price' | 'was' | 'image' | 'place'>): boolean {
   if (!allow('growth.manage', 'إضافة إعلان')) return false
   set((s) => ({ offers: [{ ...o, id: uid(), until: Date.now() + 14 * 86_400_000, active: true, taps: 0, saves: 0 }, ...s.offers] }))
   log('إضافة إعلان', `${o.title}، ${PLACE_LABEL[o.place]}`)

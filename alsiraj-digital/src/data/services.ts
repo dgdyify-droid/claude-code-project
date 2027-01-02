@@ -2,7 +2,7 @@ import { DAY } from '../lib/format'
 
 export const FACILITIES = [
   { id: 'hvac', label: 'التكييف في القاعات', icon: 'AirVent', sum: 652, count: 214 },
-  { id: 'clean', label: 'نظافة المرافق', icon: 'Sparkles', sum: 819, count: 231 },
+  { id: 'clean', label: 'نظافة المرافق', icon: 'Droplets', sum: 819, count: 231 },
   { id: 'labs', label: 'تجهيز المختبرات', icon: 'FlaskConical', sum: 702, count: 178 },
   { id: 'library', label: 'خدمة المكتبة', icon: 'LibraryBig', sum: 688, count: 160 },
   { id: 'food', label: 'الكافتيريا', icon: 'UtensilsCrossed', sum: 733, count: 205 },

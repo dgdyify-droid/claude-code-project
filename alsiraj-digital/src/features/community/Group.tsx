@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Art, type FaceId } from '../../components/Art'
 import { Icon } from '../../components/Icon'
+import { Sticker } from '../../components/Siraj'
 import { Badge, Chips, Empty, IconBtn, Page, type Tone } from '../../components/ui'
 import { can } from '../../access/permissions'
 import { STAGE_LABEL, type Stage } from '../../access/types'
-import { FACES, POST_KIND, postReaches, type Post, type PostKind } from '../../data/community'
+import { FACES, POST_KIND, postReaches, type FaceId, type Post, type PostKind } from '../../data/community'
 import { audienceSize } from '../../data/finance'
 import { deptOf } from '../../data/departments'
-import { date, num, time } from '../../lib/format'
+import { date, initials, num, time } from '../../lib/format'
 import { fileSize, shrink } from '../../lib/photo'
 import { useMe, useStore } from '../../store'
 import { addPost, pinPost, reactPost, removePost, seePosts } from '../../store/actions'
@@ -15,7 +15,6 @@ import { toast } from '../../store/toast'
 
 const TONE: Record<PostKind, Tone> = { announce: 'info', task: 'warn', file: 'mute' }
 const KIND_ICON = { announce: 'Megaphone', task: 'NotebookPen', file: 'Paperclip' } as const
-const short = (n: string) => n.replace(/^((أ|م|د)\.)+\s*/, '').split(' ').slice(0, 2).map((w) => w[0]).join(' ')
 const faceCount = (p: Post, f: FaceId) => (p.base[f] ?? 0) + Object.values(p.reacts).filter((x) => x === f).length
 
 function Bubble({ p }: { p: Post }) {
@@ -28,23 +27,23 @@ function Bubble({ p }: { p: Post }) {
   const shown = FACES.filter((f) => faceCount(p, f.id) > 0).sort((a, b) => faceCount(p, b.id) - faceCount(p, a.id)).slice(0, 4)
   return (
     <li className={`msg ${mine ? 'mine' : ''}`} id={`post-${p.id}`}>
-      {!mine && <span className="avatar" aria-hidden="true">{short(p.from)}</span>}
+      {!mine && <span className="avatar" aria-hidden="true">{initials(p.from)}</span>}
       <article className="bubble">
         <header>{!mine && <b>{p.from}</b>}<Badge tone={TONE[p.kind]} icon={KIND_ICON[p.kind]}>{POST_KIND[p.kind]}</Badge>{p.stage && <Badge tone="mute" icon="UsersRound">{STAGE_LABEL[p.stage]}</Badge>}</header>
         {p.image && <img className="shot" src={p.image} alt="صورة مرفقة بالمنشور" />}
         {p.body && <p>{p.body}</p>}
         {p.file && <div className="file"><Icon name="FileText" size={26} /><div><b>{p.file.name}</b><small>{fileSize(p.file.size)}</small></div></div>}
-        {p.sticker && <Art id={p.sticker} size={124} alt={FACES.find((f) => f.id === p.sticker)?.label} className="bob" />}
+        {p.sticker && <Sticker id={p.sticker} label={FACES.find((f) => f.id === p.sticker)?.label} />}
         {tray && (
           <div className="tray" role="group" aria-label="اختر ملصقًا">
-            {FACES.map((f) => <button key={f.id} type="button" aria-pressed={my === f.id} onClick={() => { reactPost(p.id, f.id); setTray(false) }}><Art id={f.id} size={42} />{f.label}</button>)}
+            {FACES.map((f) => <button key={f.id} type="button" aria-pressed={my === f.id} onClick={() => { reactPost(p.id, f.id); setTray(false) }}><Sticker id={f.id} />{f.label}</button>)}
           </div>
         )}
         <footer>
           <span>{time(p.at)}{mine && seen > 0 && <>، شاهده {num(seen)} من {num(audienceSize(p.dept, p.stage))}</>}</span>
           {shown.map((f) => react
-            ? <button key={f.id} type="button" className={`face ${my === f.id ? 'on' : ''}`} aria-pressed={my === f.id} aria-label={`${f.label}، ${faceCount(p, f.id)}`} onClick={() => reactPost(p.id, f.id)}><Art id={f.id} size={24} />{num(faceCount(p, f.id))}</button>
-            : <span key={f.id} className="face"><Art id={f.id} size={24} alt={f.label} />{num(faceCount(p, f.id))}</span>)}
+            ? <button key={f.id} type="button" className={`face ${my === f.id ? 'on' : ''}`} aria-pressed={my === f.id} aria-label={`${f.label}، ${faceCount(p, f.id)}`} onClick={() => reactPost(p.id, f.id)}><Sticker id={f.id} />{num(faceCount(p, f.id))}</button>
+            : <span key={f.id} className="face"><Sticker id={f.id} label={f.label} />{num(faceCount(p, f.id))}</span>)}
           {react && <button type="button" className="add-face" aria-label="تفاعل بملصق" aria-expanded={tray} onClick={() => setTray(!tray)}><Icon name={tray ? 'X' : 'SmilePlus'} size={18} /></button>}
           {can(me, 'group.post') && <button type="button" className="add-face" aria-label={p.pinned ? 'إلغاء التثبيت' : 'تثبيت المنشور'} aria-pressed={!!p.pinned} onClick={() => pinPost(p.id)}><Icon name="Pin" size={16} /></button>}
           {mine && <button type="button" className="add-face" aria-label="حذف المنشور" onClick={() => removePost(p.id)}><Icon name="Trash2" size={16} /></button>}
@@ -76,10 +75,10 @@ function Compose({ onSent }: { onSent: () => void }) {
     <section className="compose" aria-label="منشور جديد" onFocus={() => setWide(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget) && empty) { setWide(false); setTray(false) } }}>
       {wide && <><Chips slide label="نوع المنشور" value={kind} onChange={setKind} options={(Object.keys(POST_KIND) as PostKind[]).map((k) => ({ value: k, label: POST_KIND[k] }))} />
       <Chips slide label="المرحلة" value={stage} onChange={setStage} options={[{ value: 0 as 0 | Stage, label: 'كل المراحل' }, ...([1, 2, 3, 4] as Stage[]).map((s) => ({ value: s as 0 | Stage, label: STAGE_LABEL[s].replace('المرحلة ', '') }))]} /></>}
-      {tray && <div className="tray" role="group" aria-label="ملصق مع المنشور">{FACES.map((f) => <button key={f.id} type="button" aria-pressed={sticker === f.id} onClick={() => { setSticker(sticker === f.id ? undefined : f.id); setTray(false) }}><Art id={f.id} size={42} />{f.label}</button>)}</div>}
+      {tray && <div className="tray" role="group" aria-label="ملصق مع المنشور">{FACES.map((f) => <button key={f.id} type="button" aria-pressed={sticker === f.id} onClick={() => { setSticker(sticker === f.id ? undefined : f.id); setTray(false) }}><Sticker id={f.id} />{f.label}</button>)}</div>}
       {(sticker || image || file) && (
         <div className="row">
-          {sticker && <span className="extra"><Art id={sticker} size={54} /><button type="button" aria-label="إزالة الملصق" onClick={() => setSticker(undefined)}><Icon name="X" size={16} /></button></span>}
+          {sticker && <span className="extra"><Sticker id={sticker} /><button type="button" aria-label="إزالة الملصق" onClick={() => setSticker(undefined)}><Icon name="X" size={16} /></button></span>}
           {image && <span className="extra"><img className="shot" src={image} alt="الصورة المختارة" /><button type="button" aria-label="إزالة الصورة" onClick={() => setImage(undefined)}><Icon name="X" size={16} /></button></span>}
           {file && <span className="extra"><Icon name="FileText" size={20} /><b>{file.name}</b><button type="button" aria-label="إزالة الملف" onClick={() => setFile(undefined)}><Icon name="X" size={16} /></button></span>}
         </div>
@@ -115,7 +114,7 @@ export function GroupPage() {
       <div className="chat">
         <Chips slide label="تصفية المنشورات" value={f} onChange={setF} options={[{ value: 'all' as 'all' | PostKind, label: 'الكل' }, ...(Object.keys(POST_KIND) as PostKind[]).map((k) => ({ value: k as 'all' | PostKind, label: POST_KIND[k] }))]} />
         {pinned && <button type="button" className="pinned" onClick={() => { setF('all'); requestAnimationFrame(() => document.getElementById(`post-${pinned.id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })) }}><Icon name="Pin" size={18} /><span><b>مثبّت: </b>{pinned.body || pinned.file?.name}</span></button>}
-        {list.length === 0 && <Empty art="chat" title="لا منشورات هنا بعد">{poster ? 'اكتب أول منشور لطلبتك من الأسفل.' : 'عندما ينشر الدكتور شيئًا يصلك إشعار.'}</Empty>}
+        {list.length === 0 && <Empty pose="sit" title="لا منشورات هنا بعد">{poster ? 'اكتب أول منشور لطلبتك من الأسفل.' : 'عندما ينشر الدكتور شيئًا يصلك إشعار.'}</Empty>}
         <ul className="chat">
           {list.map((p) => { const d = date(p.at); const sep = d !== day; day = d; return [sep && <li key={d} className="day-sep">{d === date(Date.now()) ? 'اليوم' : d}</li>, <Bubble key={p.id} p={p} />] })}
         </ul>

@@ -13,9 +13,9 @@ export function AuditPage() {
   const list = log.filter((e) => (f === 'all' ? true : f === 'fail' ? !e.ok : e.channel === f))
   const check = () => (auditIntact(log) ? toast('السجل سليم', `طابقت بصمات ${log.length} قيدًا ما قبلها.`) : toast('السجل معدَّل', 'لا تطابق إحدى البصمات القيد السابق لها.', 'bad'))
   return (
-    <Page title="سجل التدقيق والتسليم" sub="من فعل ماذا ومتى، وهل وصل الإشعار إلى صاحبه." action={<Btn kind="gold" icon="ShieldCheck" onClick={check}>التحقق من سلامة السجل</Btn>}>
+    <Page title="سجل التدقيق والتسليم" sub="من فعل ماذا ومتى، وهل وصل الإشعار إلى صاحبه." action={<Btn kind="tint" icon="ShieldCheck" onClick={check}>التحقق من سلامة السجل</Btn>}>
       <Card><div className="stats"><Stat label="القيود المحفوظة" value={log.length} /><Stat label="إشعارات مسلّمة" value={log.filter((e) => e.channel === 'إشعار' && e.ok).length} /></div></Card>
-      <Card title="القيود" icon="ScrollText" action={<Chips label="تصفية السجل" value={f} onChange={(v) => { setF(v); setShown(20) }} options={[{ value: 'all', label: 'الكل' }, { value: 'إشعار', label: 'التسليم' }, { value: 'fail', label: 'المرفوضة' }]} />}>
+      <Card title="القيود" action={<Chips label="تصفية السجل" value={f} onChange={(v) => { setF(v); setShown(20) }} options={[{ value: 'all', label: 'الكل' }, { value: 'إشعار', label: 'التسليم' }, { value: 'fail', label: 'المرفوضة' }]} />}>
         {list.length === 0 ? <Empty icon="ShieldCheck" title="لا قيود في هذه التصفية" /> : (
           <div className="scroll"><table className="cards-sm">
             <thead><tr><th>الوقت</th><th>الحساب</th><th>الإجراء</th><th>التفاصيل</th><th>القناة</th><th>البصمة</th></tr></thead>

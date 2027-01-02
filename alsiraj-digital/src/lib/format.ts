@@ -45,3 +45,5 @@ export function ago(t: number) {
 /** Accepts Eastern Arabic and Persian digits typed on a phone keyboard. */
 export const latinDigits = (s: string) =>
   s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
+/** Two letters for an avatar, without academic titles. */
+export const initials = (n: string) => n.replace(/^((أ|م|د)\.)+\s*/, '').split(' ').slice(0, 2).map((w) => w[0]).join(' ')

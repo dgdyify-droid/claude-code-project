@@ -24,7 +24,7 @@ function Lock({ onOpen }: { onOpen: () => void }) {
       <h1>خزنة صور التخرج</h1>
       <p className="sub">صفحة سرية للإدارة التنفيذية والمالية. لا يظهر وجودها لأي حساب آخر.</p>
       <Field label="رمز الصلاحية العليا" hint={`الرمز التجريبي: ${VAULT_PIN}`} error={err}>{(p) => <input {...p} type="password" inputMode="numeric" maxLength={4} autoComplete="off" dir="ltr" className="otp" value={pin} onChange={(e) => { setPin(e.target.value); setErr('') }} />}</Field>
-      <Btn type="submit" kind="gold" icon="KeyRound" className="wide">فتح الخزنة</Btn>
+      <Btn type="submit" kind="tint" icon="KeyRound" className="wide">فتح الخزنة</Btn>
     </form>
   )
 }
@@ -106,7 +106,7 @@ export function VaultPage() {
     { k: 'متاح', n: v.free, c: 'p3' },
   ]
   return (
-    <Page title="خزنة صور التخرج" sub="المبالغ المحصّلة من المرحلة المنتهية، ومصاريف التصوير والطباعة الموثقة." action={<div className="row">{canRequest && <Btn kind="gold" icon="Plus" onClick={() => setForm(true)}>طلب صرف</Btn>}<Btn kind="soft" icon="LockKeyhole" onClick={() => setOpen(false)}>إقفال</Btn></div>}>
+    <Page title="خزنة صور التخرج" sub="المبالغ المحصّلة من المرحلة المنتهية، ومصاريف التصوير والطباعة الموثقة." action={<div className="row">{canRequest && <Btn kind="tint" icon="Plus" onClick={() => setForm(true)}>طلب صرف</Btn>}<Btn kind="soft" icon="LockKeyhole" onClick={() => setOpen(false)}>إقفال</Btn></div>}>
       <Card tone="navy">
         <div className="vault-top">
           <div className="hero-num"><span>الرصيد المتبقي</span><strong>{iqd(v.balance)}</strong></div>
@@ -115,11 +115,11 @@ export function VaultPage() {
         <div className="seg" role="img" aria-label={parts.map((p) => `${p.k} ${iqd(p.n)}`).join('، ')}>{parts.filter((p) => p.n > 0).map((p) => <i key={p.k} className={p.c} title={`${p.k}: ${iqd(p.n)}`} style={{ flexGrow: p.n }}>{pct(p.n, v.collected) >= 9 ? `${pct(p.n, v.collected)}%` : ''}</i>)}</div>
         <ul className="legend">{parts.map((p) => <li key={p.k}><i className={p.c} />{p.k}<b>{iqd(p.n)}</b></li>)}</ul>
       </Card>
-      <Card title="طلبات الصرف والمصاريف الموثقة" icon="FileCheck2">
+      <Card title="طلبات الصرف والمصاريف الموثقة">
         <Callout>لا يُصرف أي مبلغ إلا بتوقيعين من حسابين مختلفين: الإدارة المالية والإدارة التنفيذية.</Callout>
         <ul className="rels">{[...s.releases].sort((a, b) => b.at - a.at).map((r) => <ReleaseRow key={r.id} r={r} />)}</ul>
       </Card>
-      <Card title="آخر نشاط في الخزنة" icon="ScrollText">
+      <Card title="آخر نشاط في الخزنة">
         <ul className="list">{s.audit.filter((e) => /صرف|خزنة/.test(e.action)).slice(0, 5).map((e) => <li key={e.id}><div className="grow"><b>{e.action}</b><span>{e.detail}</span></div><small className="muted">{e.actor}، {ago(e.at)}</small></li>)}</ul>
       </Card>
       {form && <RequestSheet free={v.free} onClose={() => setForm(false)} />}

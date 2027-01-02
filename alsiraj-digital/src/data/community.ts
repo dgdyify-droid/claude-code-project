@@ -1,4 +1,3 @@
-import type { ArtId, FaceId } from '../components/Art'
 import type { Account, Stage } from '../access/types'
 import { DAY } from '../lib/format'
 import { DEPTS } from './accounts'
@@ -6,8 +5,9 @@ import { DEPTS } from './accounts'
 /* ---------- department group: lecturers post, students react ---------- */
 export type PostKind = 'announce' | 'task' | 'file'
 export const POST_KIND: Record<PostKind, string> = { announce: 'تبليغ', task: 'واجب', file: 'ملف' }
+/** Siraj's moods, used as stickers and reactions. */
+export type FaceId = 'f-ok' | 'f-love' | 'f-ask' | 'f-luck' | 'f-grad' | 'f-wow'
 export interface Post { id: string; dept: string; stage?: Stage; kind: PostKind; body: string; from: string; fromId: string; at: number; pinned?: boolean; sticker?: FaceId; image?: string; file?: { name: string; size: number }; base: Partial<Record<FaceId, number>>; reacts: Record<string, FaceId>; seenBase: number; seenBy: string[] }
-/** The lantern stickers: siraj means lantern. */
 export const FACES: { id: FaceId; label: string }[] = [
   { id: 'f-ok', label: 'وصلت' }, { id: 'f-love', label: 'شكرًا' }, { id: 'f-ask', label: 'عندي سؤال' }, { id: 'f-luck', label: 'بالتوفيق' }, { id: 'f-grad', label: 'مبارك' }, { id: 'f-wow', label: 'مهم' },
 ]
@@ -28,8 +28,8 @@ export const seedPosts = (now: number): Post[] => {
 }
 
 /* ---------- lost and found ---------- */
-export const LOST_CATS: { id: string; label: string; art: ArtId }[] = [
-  { id: 'card', label: 'هوية أو بطاقة', art: 'idcard' }, { id: 'device', label: 'جهاز', art: 'phones' }, { id: 'bag', label: 'حقيبة', art: 'bag' }, { id: 'keys', label: 'مفاتيح', art: 'keys' }, { id: 'book', label: 'كتاب أو دفتر', art: 'books' }, { id: 'other', label: 'غير ذلك', art: 'lost' },
+export const LOST_CATS: { id: string; label: string; icon: string }[] = [
+  { id: 'card', label: 'هوية أو بطاقة', icon: 'IdCard' }, { id: 'device', label: 'جهاز', icon: 'Headphones' }, { id: 'bag', label: 'حقيبة', icon: 'Backpack' }, { id: 'keys', label: 'مفاتيح', icon: 'KeyRound' }, { id: 'book', label: 'كتاب أو دفتر', icon: 'Book' }, { id: 'other', label: 'غير ذلك', icon: 'PackageSearch' },
 ]
 export const LOST_PLACES = ['المبنى الرئيسي', 'المبنى الشرقي', 'المبنى الغربي', 'مبنى الإدارة والاقتصاد', 'المكتبة', 'السوق والكافتيريا', 'ساحة النافورة', 'الملعب', 'موقف السيارات']
 export interface LostItem { id: string; type: 'lost' | 'found'; title: string; cat: string; place: string; note: string; at: number; by?: string; image?: string; status: 'open' | 'claimed' | 'returned'; claim?: { by: string; mark: string; at: number } }
@@ -47,9 +47,9 @@ export const matchesFor = (item: Pick<LostItem, 'type' | 'cat' | 'id'>, all: Los
 export type DirectKind = 'urgent' | 'reminder' | 'info' | 'congrats'
 export const DIRECT_KIND: Record<DirectKind, { label: string; hint: string; icon: string; title: string; body: string }> = {
   urgent: { label: 'عاجل', hint: 'يملأ الشاشة ولا يُغلق قبل تأكيد الاطلاع', icon: 'Siren', title: 'مراجعة عاجلة', body: 'يرجى مراجعة شؤون الطلبة اليوم قبل الساعة 1:00 ظهرًا لإكمال ملفك.' },
-  reminder: { label: 'تذكير', hint: 'بطاقة ذهبية تنزل من الأعلى', icon: 'Clock', title: 'تذكير بوثيقة ناقصة', body: 'بقيت صورة هوية الأحوال ضمن ملف التسجيل. سلّمها خلال هذا الأسبوع.' },
-  info: { label: 'إشعار', hint: 'بطاقة زرقاء هادئة', icon: 'Info', title: 'هويتك الجامعية جاهزة', body: 'يمكنك استلام النسخة المطبوعة من شعبة التسجيل في المبنى الرئيسي.' },
-  congrats: { label: 'تهنئة', hint: 'بطاقة احتفالية مع سراج', icon: 'Award', title: 'مبارك تفوقك', body: 'حصلت على المركز الأول في قسمك لهذا الفصل. نفتخر بك.' },
+  reminder: { label: 'تذكير', hint: 'بطاقة كحلية تنزل من الأعلى', icon: 'Clock', title: 'تذكير بوثيقة ناقصة', body: 'بقيت صورة هوية الأحوال ضمن ملف التسجيل. سلّمها خلال هذا الأسبوع.' },
+  info: { label: 'إشعار', hint: 'بطاقة سماوية هادئة', icon: 'Info', title: 'هويتك الجامعية جاهزة', body: 'يمكنك استلام النسخة المطبوعة من شعبة التسجيل في المبنى الرئيسي.' },
+  congrats: { label: 'تهنئة', hint: 'تملأ الشاشة ومعها سراج', icon: 'Award', title: 'مبارك تفوقك', body: 'حصلت على المركز الأول في قسمك لهذا الفصل. نفتخر بك.' },
 }
 export interface Direct { id: string; to: string; toName: string; kind: DirectKind; title: string; body: string; from: string; at: number; shownAt?: number; ackAt?: number }
 export interface DirectoryRow { id: string; name: string; dept: string; stage: Stage; uid: string }

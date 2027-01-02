@@ -45,8 +45,8 @@ export function ActivationPage() {
           {a.status === 'active' && <Callout tone="ok">حسابك مفعّل{a.at ? ` منذ ${date(a.at)}` : ''}. لا يلزمك أي إجراء حتى العام القادم.</Callout>}
         </Card>
         <div className="stack grid">
-          <Card title="ملخص التفعيل" icon="ReceiptText"><Facts rows={[['صاحب الحساب', me.name], ['الرقم الجامعي', <bdi dir="ltr">{me.uid}</bdi>], ['رمز التفعيل', <bdi dir="ltr">{a.ref}</bdi>], ['رقم الوصل', a.receiptNo ? <bdi dir="ltr">{a.receiptNo}</bdi> : 'لم يُدخل']]} /></Card>
-          <Card title="التفعيل منفصل عن الدفع" icon="ShieldCheck"><p className="sub">تسجّل المنظومة حالة التفعيل فقط. لا توجد فيها بوابة دفع، ولا تطلب رقم بطاقة أو محفظة. إذا طلب منك أحد ذلك باسم التطبيق فأبلغ الشؤون المالية.</p></Card>
+          <Card title="ملخص التفعيل"><Facts rows={[['صاحب الحساب', me.name], ['الرقم الجامعي', <bdi dir="ltr">{me.uid}</bdi>], ['رمز التفعيل', <bdi dir="ltr">{a.ref}</bdi>], ['رقم الوصل', a.receiptNo ? <bdi dir="ltr">{a.receiptNo}</bdi> : 'لم يُدخل']]} /></Card>
+          <Card title="التفعيل منفصل عن الدفع"><p className="sub">تسجّل المنظومة حالة التفعيل فقط. لا توجد فيها بوابة دفع، ولا تطلب رقم بطاقة أو محفظة. إذا طلب منك أحد ذلك باسم التطبيق فأبلغ الشؤون المالية.</p></Card>
         </div>
       </div>
     </Page>
@@ -69,11 +69,11 @@ export function InstallmentsPage() {
         <Card tone={next.ackAt ? undefined : 'navy'}>
           <div className="row spread">
             <div className="stack-s"><h2>تذكير: {next.label}</h2><p className="sub">المبلغ {iqd(next.amount)}، يستحق {weekday(next.due)} {date(next.due)}. الدفع عند شباك المالية.</p></div>
-            {next.ackAt ? <Badge tone="ok">اطلعت عليه {dateTime(next.ackAt)}</Badge> : <Btn kind="gold" icon="Check" onClick={() => ackInstallment(next.no)}>اطلعت على التذكير</Btn>}
+            {next.ackAt ? <Badge tone="ok">اطلعت عليه {dateTime(next.ackAt)}</Badge> : <Btn kind="tint" icon="Check" onClick={() => ackInstallment(next.no)}>اطلعت على التذكير</Btn>}
           </div>
         </Card>
       )}
-      <Card title="جدول الأقساط" icon="CalendarDays">
+      <Card title="جدول الأقساط">
         <ul className="list">
           {list.map((i) => (
             <li key={i.no}>
@@ -110,7 +110,7 @@ export function GradPhotoPage() {
           {p.status === 'paid' && !p.session && <div className="stack"><h3>اختر موعد جلستك</h3><Chips label="موعد الجلسة" value={pick} onChange={setPick} options={options.map((o) => ({ value: o, label: o }))} /><Btn icon="Camera" onClick={() => bookSession(pick)}>تأكيد الموعد</Btn></div>}
           {p.session && <Callout tone="ok">موعدك: {p.session}. احضر قبل الموعد بربع ساعة بالزي الموحد.</Callout>}
         </Card>
-        <Card title="مراحل الملف" icon="Camera"><Steps steps={['دفع الرسم وإدخال الوصل', 'مطابقة الوصل', 'حجز موعد الجلسة', 'التصوير', 'الطباعة والاستلام']} at={at} /></Card>
+        <Card title="مراحل الملف"><Steps steps={['دفع الرسم وإدخال الوصل', 'مطابقة الوصل', 'حجز موعد الجلسة', 'التصوير', 'الطباعة والاستلام']} at={at} /></Card>
       </div>
     </Page>
   )

@@ -17,7 +17,7 @@ export function CareerPage() {
     <Page title="التدريب والتوظيف" sub="تظهر الفرص المفتوحة لمرحلتك فقط." optional>
       <div className="grid g2">
         {mine.map((j) => { const on = applied.includes(`${me.id}:${j.id}`); return (
-          <Card key={j.id} title={j.title} icon="Briefcase" action={<Badge tone="info" icon="Briefcase">{j.type}</Badge>}>
+          <Card key={j.id} title={j.title} action={<Badge tone="info" icon="Briefcase">{j.type}</Badge>}>
             <p className="sub">{j.text}</p>
             <p className="muted">{j.org}، {num(j.seats)} مقاعد، يغلق {date(j.closes)}</p>
             {on ? <Badge tone="ok">أُرسل طلبك</Badge> : <Btn icon="Send" onClick={() => applyJob(j.id, j.title)}>تقديم</Btn>}
@@ -60,7 +60,7 @@ export function RatingsPage() {
 }
 
 const TicketLine = ({ t, onNext }: { t: Ticket; onNext?: () => void }) => (
-  <Card title={`بلاغ ${t.no}: ${t.issue}`} icon={t.urgent ? 'Siren' : 'Wrench'} action={t.urgent && t.step < 3 ? <Badge tone="bad">طارئ</Badge> : <Badge tone={t.step === 3 ? 'ok' : 'info'}>{TICKET_STEPS[t.step]}</Badge>}>
+  <Card title={`بلاغ ${t.no}: ${t.issue}`} action={t.urgent && t.step < 3 ? <Badge tone="bad">طارئ</Badge> : <Badge tone={t.step === 3 ? 'ok' : 'info'}>{TICKET_STEPS[t.step]}</Badge>}>
     <p className="sub">{t.text}</p>
     <p className="muted">{t.building}، الطابق {t.floor}، {ago(t.at)}</p>
     <Steps steps={TICKET_STEPS} at={t.step} />
@@ -82,7 +82,7 @@ export function TicketsPage() {
   return (
     <Page title="بلاغات الصيانة" sub="حدد المبنى والطابق ونوع العطل، وتابع البلاغ حتى إنجازه." optional>
       <div className="grid g21">
-        <Card title="بلاغ جديد" icon="Wrench">
+        <Card title="بلاغ جديد">
           <form className="stack" onSubmit={go} noValidate>
             <div className="grid g2">
               <Field label="المبنى">{(p) => <select {...p} value={f.building} onChange={(e) => set({ ...f, building: e.target.value })}>{BUILDINGS.map((b) => <option key={b}>{b}</option>)}</select>}</Field>
@@ -108,7 +108,7 @@ export function OpsPage() {
   return (
     <Page title="المرافق والبلاغات" sub="البلاغات المفتوحة أولًا، ثم رأي الطلبة المجهول في المرافق." optional>
       <div className="grid g2">{list.map((t) => <TicketLine key={t.id} t={t} onNext={() => advanceTicket(t.id)} />)}</div>
-      <Card title="معدل تقييم المرافق من 5" icon="Star">
+      <Card title="معدل تقييم المرافق من 5">
         <ul className="bars">{[...FACILITIES].sort((a, b) => ratings[a.id].sum / ratings[a.id].count - ratings[b.id].sum / ratings[b.id].count).map((f) => { const r = ratings[f.id]; const v = r.sum / r.count; return <li key={f.id} tabIndex={0}><span>{f.label}</span><div className="bar"><i style={{ width: `${v * 20}%` }} /></div><b>{v.toFixed(1)}</b><span className="tip" role="tooltip">{num(r.count)} تقييمًا مجهولًا</span></li> })}</ul>
       </Card>
     </Page>

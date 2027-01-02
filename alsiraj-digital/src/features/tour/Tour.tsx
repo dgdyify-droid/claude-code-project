@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import seal from '../../assets/seal.png'
 import { routeAllowed, ROUTES } from '../../access/routes'
-import { Art } from '../../components/Art'
 import { Icon } from '../../components/Icon'
+import { Photo } from '../../components/Photo'
 import { Badge, Btn, Callout, Chips, IconBtn } from '../../components/ui'
 import { useTheme } from '../../components/Shell'
 import { SPOTS, type Spot, type SpotId } from '../../data/campus'
@@ -11,6 +11,7 @@ import { navigate } from '../../lib/router'
 import { useMe } from '../../store'
 import { openDept } from '../guest/openDept'
 import { TourLoading } from './Loading'
+import { useSpot } from './openSpot'
 import type { Projection, TourScene } from './scene'
 
 const isOpen = (s: Spot) => { const d = new Date(); return d.getDay() < 5 && d.getHours() >= s.hours[0] && d.getHours() < s.hours[1] }
@@ -42,7 +43,8 @@ export default function TourPage() {
         const el = pins.current[p.id]
         if (!el) continue
         el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`
-        el.style.visibility = p.visible ? 'visible' : 'hidden'
+        // a pin never sits under the buttons at the top, unless it is the chosen one
+        el.style.visibility = p.visible && (p.y > 176 || el.classList.contains('on')) ? 'visible' : 'hidden'
         el.style.zIndex = String(400 - Math.round(p.depth))
       }
     }
@@ -61,6 +63,7 @@ export default function TourPage() {
   }, [])
   useEffect(() => { setNight(theme === 'dark') }, [theme])
   useEffect(() => { scene.current?.setNight(night) }, [night])
+  useEffect(() => { const id = useSpot.getState().id; if (state === 'load' || !id) return; useSpot.setState({ id: null }); pick(id) }, [state])
   const dock = useRef<HTMLDivElement>(null)
   useEffect(() => { dock.current?.querySelector('.chips [aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }) }, [sel])
   useEffect(() => {
@@ -92,7 +95,7 @@ export default function TourPage() {
       <div className="dock" ref={dock}>
         {spot && (
           <section className="spot" key={spot.id} aria-live="polite">
-            <header><Art id={spot.art} size={58} /><div><h2>{spot.name}</h2><Badge tone={isOpen(spot) ? 'ok' : 'mute'} icon="Clock">{isOpen(spot) ? 'مفتوح الآن' : 'مغلق الآن'}، {hour(spot.hours[0])} إلى {hour(spot.hours[1])}</Badge></div><IconBtn icon="X" label="إغلاق البطاقة" onClick={() => { setAuto(false); pick(null) }} /></header>
+            <header><Photo id={spot.id} className="thumb" /><div><h2>{spot.name}</h2><Badge tone={isOpen(spot) ? 'ok' : 'mute'} icon="Clock">{isOpen(spot) ? 'مفتوح الآن' : 'مغلق الآن'}، {hour(spot.hours[0])} إلى {hour(spot.hours[1])}</Badge></div><IconBtn icon="X" label="إغلاق البطاقة" onClick={() => { setAuto(false); pick(null) }} /></header>
             <p>{spot.text}</p>
             {depts.length > 0 && <div className="row">{depts.map((d) => <button key={d.name} type="button" className="chip" onClick={() => openDept(d.name)}>{d.short}</button>)}</div>}
             {route && routeAllowed(route, me) && <Btn size="sm" onClick={() => navigate(route.path)}>{spot.action}</Btn>}

@@ -22,10 +22,13 @@ npm run build      # one self-contained file: dist/index.html (opens offline)
 | `src/features/tour/scene.ts` | The 3D campus, modelled after the site plan and the front gate. `src/data/campus.ts` holds hotspots and camera views. |
 | `src/data/departments.ts` | Colleges, departments, admission averages. **Every `fee` is a placeholder.** |
 | `src/data/community.ts` | Department group posts, lost and found, notices to one student. |
-| `src/three/models.ts` | The app's own 3D models. `npm run art` renders them again into `src/assets/art` (needs Playwright). |
+| `src/components/Siraj.tsx` | Siraj, the flame character: poses, moods and the group stickers, all drawn as SVG. `--si-2` is his outline colour. |
+| `src/assets/photos` | Pictures of the campus, rooms and the sample watch. All are renders made for this prototype, not photographs. |
+| `src/data/growth.ts` | The sample ad. A student sees at most one ad on the home page and can hide it for good. |
 | `src/components/Coach.tsx` | On-screen instructions per role, with «تخطي الكل». |
 | `src/components/Notice.tsx` | How a notice from the administration looks: urgent, reminder, information, congratulations. |
-| `src/styles/base.css` | Colours, glass, bars and the page transition. |
+| `src/styles/base.css` | Identity colours (`#03045E #0077B6 #00B4D8 #90E0EF #CAF0F8`), glass, and the page transition. |
+| `src/styles/components.css`, `screens.css` | Shared parts (buttons, fields, bars, sheets), then each screen. |
 
 To add a page: add a permission, a row in `routes.ts`, and a line in `SCREENS` (`src/App.tsx`).
 
@@ -44,6 +47,12 @@ To add a page: add a permission, a row in `routes.ts`, and a line in `SCREENS` (
 
 The interface uses Vazirmatn (SIL Open Font License). To use another licensed font such as Thmanyah, put its
 files in `src/assets/licensed-font` and build. Git ignores that folder; see the note inside it.
+
+## Signing in
+
+The first page offers a new account, sign-in, and a visitor entry below them. «الوضع التجريبي لغرض العرض» opens any
+sample account at once. Sign-in accepts the university number or phone of a sample account, for example `SJ25-20288`,
+with any password of four characters or more. Passwords are not checked and never stored.
 
 ## Sample values
 

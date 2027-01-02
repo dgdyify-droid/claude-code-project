@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import seal from '../assets/seal.png'
 import { SWITCH_GROUPS } from '../data/accounts'
-import { ROUTES, routesFor, tabsFor, type Group } from '../access/routes'
-import { DESK_LABEL, isGuest, STAGE_LABEL } from '../access/types'
+import { ROUTES, routesFor, SHORT, tabsFor, type Group } from '../access/routes'
+import { DESK_LABEL, isGuest } from '../access/types'
 import { can } from '../access/permissions'
 import { DIRECT_KIND } from '../data/community'
 import { useMe, useStore } from '../store'
@@ -36,7 +36,7 @@ export function RoleSwitcher({ onClose }: { onClose: () => void }) {
   const registered = useMemo(() => Object.values(mine).filter((a) => a.id.startsWith('me-')).slice(-3), [mine])
   const go = (id: string) => { onClose(); signIn(id) }
   return (
-    <Sheet title="معاينة الحسابات" onClose={onClose}>
+    <Sheet title="الوضع التجريبي لغرض العرض" onClose={onClose}>
       <p className="sheet-note">كل حساب معزول عن غيره، ولا تظهر فيه إلا الصفحات المصرّح بها لدوره ومرحلته.</p>
       <div className="switch">
         {SWITCH_GROUPS.map((g) => (
@@ -65,7 +65,7 @@ function Inbox({ onClose, onDirect }: { onClose: () => void; onDirect: (id: stri
   const list = inbox.filter((n) => n.accountId === me.id)
   return (
     <Sheet title="الإشعارات" onClose={onClose}>
-      {list.length === 0 && <Empty art="bell" title="لا إشعارات بعد">تصل هنا التذكيرات وتحديثات الطلبات.</Empty>}
+      {list.length === 0 && <Empty icon="Bell" title="لا إشعارات بعد">تصل هنا التذكيرات وتحديثات الطلبات.</Empty>}
       <ul className="notes">
         {list.map((n) => {
           const d = n.directId ? direct.find((x) => x.id === n.directId) : undefined
@@ -134,7 +134,7 @@ function MoreTiles({ onRoles }: { onRoles: () => void }) {
       <div className="tiles">
         <button type="button" className="tile" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}><span><Icon name={theme === 'dark' ? 'Sun' : 'MoonStar'} size={24} /></span><span>{theme === 'dark' ? 'فاتح' : 'داكن'}</span></button>
         <button type="button" className="tile" onClick={() => { close(); replayGuide() }}><span><Icon name="Lightbulb" size={24} /></span><span>التعليمات</span></button>
-        <button type="button" className="tile" onClick={onRoles}><span><Icon name="UsersRound" size={24} /></span><span>حساب آخر</span></button>
+        <button type="button" className="tile" onClick={onRoles}><span><Icon name="UsersRound" size={24} /></span><span>الوضع التجريبي</span></button>
         <button type="button" className="tile" onClick={signOut}><span><Icon name="LogOut" size={24} /></span><span>خروج</span></button>
       </div>
     </>
@@ -155,14 +155,18 @@ export function Shell({ children }: { children: ReactNode }) {
   const [settled, setSettled] = useState(false)
   useEffect(() => { const t = setTimeout(() => setSettled(true), 700); return () => clearTimeout(t) }, [])
   const tabs = tabsFor(me)
+  const trail = useRef([path])
+  if (trail.current.at(-1) !== path) { if (trail.current.at(-2) === path) trail.current.pop(); else trail.current.push(path) }
+  const back = () => (trail.current.length > 1 ? history.back() : navigate('/'))
   const at = tabs.findIndex((t) => t.path === path)
   const guest = isGuest(me)
-  const short = guest ? 'زائر' : me.alumni ? 'خريج' : me.stage ? STAGE_LABEL[me.stage] : me.desk ? DESK_LABEL[me.desk] : me.unit ? { executive: 'الإدارة التنفيذية', finance: 'الإدارة المالية' }[me.unit] : me.title
-  const vars = { '--n': tabs.length + 1, '--i': Math.max(at, 0) } as CSSProperties
+  const short = guest ? 'زائر' : me.alumni ? 'خريج' : me.stage ? ['الأولى', 'الثانية', 'الثالثة', 'المنتهية'][me.stage - 1] : me.desk ? DESK_LABEL[me.desk] : me.unit ? { executive: 'الإدارة', finance: 'المالية' }[me.unit] : 'تدريسي'
+  const vars = { '--n': tabs.length + (guest ? 0 : 1), '--i': Math.max(at, 0) } as CSSProperties
+  const mid = Math.floor((tabs.length + (guest ? 0 : 1)) / 2)
 
   return (
     <div className="shell">
-      <div className="amb" aria-hidden="true" style={vars}><i /><i /><i /><i /></div>
+      <div className="amb" aria-hidden="true" style={vars}><i /></div>
       <a className="skip" href="#content" onClick={(e) => { e.preventDefault(); document.getElementById('content')?.focus() }}>تخطَّ إلى المحتوى</a>
       <aside className="side">
         <div className="brand"><img src={seal} alt="شعار جامعة السراج الأهلية" width="52" height="52" /><div><b>جامعة السراج</b><span>المنظومة الرقمية</span></div></div>
@@ -171,27 +175,26 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="stage">
         <header className="top">
-          <img src={seal} alt="شعار جامعة السراج الأهلية" width="40" height="40" />
+          {path === '/' ? <img src={seal} alt="شعار جامعة السراج الأهلية" width="44" height="44" /> : <IconBtn icon="ArrowRight" label="رجوع" className="back" onClick={back} />}
           <button type="button" className="role-btn" onClick={() => setOpen('roles')} aria-haspopup="dialog">
-            <span><small>معاينة حساب</small><b>{short}</b></span>
-            <Icon name="ChevronDown" size={16} />
+            <b>جامعة السراج</b><small>الوضع التجريبي: {short}<Icon name="ChevronDown" size={14} /></small>
           </button>
           <span className="top-gap" />
-          <span className="proto">نموذج أولي ببيانات تجريبية</span>
+          <span className="proto">نسخة عرض ببيانات تجريبية</span>
           {!guest && <span data-tour="bell"><IconBtn icon="Bell" label="الإشعارات" badge={unread} onClick={() => setOpen('inbox')} /></span>}
           <ThemeBtn />
+          {guest && <span className="only-small"><IconBtn icon="Menu" label="القائمة" data-tour="more" aria-haspopup="dialog" onClick={() => setOpen('menu')} /></span>}
         </header>
         <main id="content" tabIndex={-1}>{children}</main>
-        <footer className="foot"><span>نموذج أولي. كل الأسماء والأرقام فيه تجريبية.</span><AvaCredit /></footer>
+        <footer className="foot"><span>نسخة عرض، الأسماء والأرقام فيها تجريبية.</span><AvaCredit /></footer>
       </div>
       <nav className="tabbar" aria-label="اختصارات" style={vars}>
-        <i className={`lens ${at < 0 ? 'off' : ''}`} aria-hidden="true" />
-        {tabs.map((r) => (
-          <Link key={r.path} to={r.path} aria-current={path === r.path ? 'page' : undefined} data-tour={r.path}>
-            <Icon name={r.icon} size={22} /><span>{SHORT[r.path] ?? r.title}</span>
+        {tabs.map((r, i) => (
+          <Link key={r.path} to={r.path} className={i === mid ? 'mid' : undefined} aria-current={path === r.path ? 'page' : undefined} data-tour={r.path}>
+            {i === mid ? <i><Icon name={r.icon} size={27} /></i> : <Icon name={r.icon} size={23} />}<span>{SHORT[r.path] ?? r.title}</span>
           </Link>
         ))}
-        <button type="button" data-tour="more" onClick={() => setOpen('menu')} aria-haspopup="dialog"><Icon name="LayoutGrid" size={22} /><span>المزيد</span></button>
+        {!guest && <button type="button" data-tour="more" onClick={() => setOpen('menu')} aria-haspopup="dialog"><Icon name="LayoutGrid" size={23} /><span>المزيد</span></button>}
       </nav>
 
       {open === 'roles' && <RoleSwitcher onClose={close} />}
@@ -201,4 +204,3 @@ export function Shell({ children }: { children: ReactNode }) {
     </div>
   )
 }
-const SHORT: Record<string, string> = { '/market': 'السوق', '/id': 'الهوية', '/alumni-card': 'بطاقتي', '/referral': 'الإحالة', '/career': 'الفرص', '/compose': 'تنبيه', '/receipts': 'الوصولات', '/vault': 'الخزنة', '/audit': 'السجل', '/stock': 'الأصناف', '/tour': 'الحرم', '/departments': 'الأقسام', '/group': 'القروب', '/notify': 'تنبيه', '/lost': 'المفقودات', '/activation': 'التفعيل', '/collections': 'الأقساط', '/alerts': 'التنبيهات', '/exams': 'الامتحانات', '/clearance': 'التخرج', '/ratings': 'التقييم', '/tickets': 'الصيانة', '/partners': 'المعرض', '/ops': 'المرافق', '/growth': 'الإعلانات', '/offers': 'العروض', '/schedule': 'محاضراتي' }

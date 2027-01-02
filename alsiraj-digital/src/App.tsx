@@ -81,7 +81,7 @@ function Refused({ path, denied }: { path: string; denied: boolean }) {
   return (
     <Page title={denied ? 'الصفحة ليست ضمن حسابك' : 'لم نجد هذه الصفحة'}>
       <Card>
-        <Empty icon={denied ? 'LockKeyhole' : 'Search'} title={denied ? 'هذه الصفحة مخصصة لدور أو مرحلة أخرى' : 'قد يكون الرابط قديمًا أو غير مكتمل'}>
+        <Empty pose={denied ? 'sit' : 'hang'} title={denied ? 'هذه الصفحة مخصصة لدور أو مرحلة أخرى' : 'قد يكون الرابط قديمًا أو غير مكتمل'}>
           <Btn icon="House" onClick={() => navigate('/')}>العودة إلى الرئيسية</Btn>
         </Empty>
       </Card>

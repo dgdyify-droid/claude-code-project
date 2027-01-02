@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Art, type ArtId } from '../../components/Art'
-import { Icon } from '../../components/Icon'
-import { ModelView } from '../../components/ModelView'
-import { Btn, Callout, Card, Chips, Facts, Page, Sheet } from '../../components/ui'
+import { Icon, type IconName } from '../../components/Icon'
+import { Photo, type PhotoId } from '../../components/Photo'
+import { Btn, Callout, Card, Chips, Facts, Link, Page, Sec, Sheet } from '../../components/ui'
 import { isGuest } from '../../access/types'
 import { SPOTS } from '../../data/campus'
 import { COLLEGES, DEPARTMENTS, deptOf, type Dept } from '../../data/departments'
@@ -12,36 +11,40 @@ import { useMe } from '../../store'
 import { signOut } from '../../store/actions'
 import { openDept, setDept, useDept } from './openDept'
 
-const FEATURES: [ArtId, string, string][] = [
-  ['idcard', 'هوية دخول رقمية', 'رمز متغيّر عند البوابة'], ['basket', 'سوق داخل الحرم', 'اطلب واستلم الكيس جاهزًا'], ['books', 'مكتبة وطباعة', 'كتب وملازم بطلب مسبق'], ['burger', 'كافتيريا', 'وجبتك جاهزة وقت الاستراحة'],
-  ['chat', 'قروب لكل قسم', 'تبليغات الدكتور في مكان واحد'], ['calendar', 'أقساط واضحة', 'أربع دفعات مع تذكير'], ['lost', 'مفقودات وموجودات', 'بلاغ سريع يعيد غرضك'], ['cap', 'خدمات التخرج', 'صور وإجراءات وبطاقة خريج'],
+const FEATURES: [IconName, string, string][] = [
+  ['QrCode', 'هوية دخول رقمية', 'رمز متغيّر عند البوابة'], ['ShoppingBasket', 'سوق داخل الحرم', 'اطلب واستلم الكيس جاهزًا'], ['LibraryBig', 'مكتبة وطباعة', 'كتب وملازم بطلب مسبق'], ['UtensilsCrossed', 'كافتيريا', 'وجبتك جاهزة وقت الاستراحة'],
+  ['MessagesSquare', 'قروب لكل قسم', 'تبليغات الدكتور في مكان واحد'], ['CalendarDays', 'أقساط واضحة', 'أربع دفعات مع تذكير'], ['PackageSearch', 'مفقودات وموجودات', 'بلاغ سريع يعيد غرضك'], ['GraduationCap', 'خدمات التخرج', 'صور وإجراءات وبطاقة خريج'],
 ]
+const COLLEGE_PHOTO: Record<string, PhotoId> = { [COLLEGES[0]]: 'east', [COLLEGES[1]]: 'lab', [COLLEGES[2]]: 'law' }
 
 export function GuestHome() {
   return (
     <>
-      <section className="card card-navy hero">
+      <section className="hero">
+        <Photo id="hero" alt="منظر عام لحرم الجامعة" />
         <h1>جامعة السراج الأهلية</h1>
-        <p className="sub">تعرّف على الحرم والأقسام والأقساط قبل أن تسجّل. جامعة أهلية في الفلوجة، تأسست سنة 2024.</p>
-        <ModelView id="campus" label="مجسم مصغّر لمبنى الجامعة" />
-        <div className="row"><Btn kind="gold" icon="Building2" onClick={() => navigate('/tour')}>تجوّل في الحرم</Btn><Btn kind="soft" icon="GraduationCap" onClick={() => navigate('/departments')}>الأقسام والأقساط</Btn></div>
+        <p>جامعة أهلية في الفلوجة، تأسست سنة 2024.</p>
+        <div className="row"><Btn icon="Building2" onClick={() => navigate('/tour')}>تجوّل في الحرم</Btn><Btn kind="soft" onClick={() => navigate('/departments')}>الأقسام والأقساط</Btn></div>
       </section>
-      <section className="stack">
-        <h2>كليات الجامعة</h2>
-        <div className="depts">
+      <Sec title="الكليات" count={COLLEGES.length} action={<Link to="/departments" className="quiet">كل الأقسام</Link>}>
+        <div className="shots">
           {COLLEGES.map((c) => {
             const list = DEPARTMENTS.filter((d) => d.college === c)
-            return <button key={c} type="button" className="dept" onClick={() => { list.length === 1 ? openDept(list[0].name) : (setDept(null), navigate('/departments')) }}><Art id={list[0].art} size={108} /><div><b>{c}</b><small>{list.map((d) => d.short).join('، ')}</small><small>{count(list.length, 'قسم واحد', 'قسمان', 'أقسام', 'قسمًا')}، معدل القبول من {list[0].average}</small></div></button>
+            return (
+              <button key={c} type="button" className="shot-card" onClick={() => { list.length === 1 ? openDept(list[0].name) : (setDept(null), navigate('/departments')) }}>
+                <Photo id={COLLEGE_PHOTO[c]} /><span className="tag">من معدل {list[0].average}</span>
+                <b>{c}</b><span>{count(list.length, 'قسم واحد', 'قسمان', 'أقسام', 'قسمًا')}</span>
+              </button>
+            )
           })}
         </div>
-      </section>
-      <section className="stack">
-        <h2>ميزات تنتظرك كطالب</h2>
-        <ul className="feats">{FEATURES.map(([art, t, s]) => <li key={t}><Art id={art} size={78} /><b>{t}</b><span>{s}</span></li>)}</ul>
-      </section>
+      </Sec>
+      <Sec title="ما يحصل عليه الطالب">
+        <Card><ul className="feats">{FEATURES.map(([icon, t, s]) => <li key={t}><Icon name={icon} size={26} /><b>{t}</b><span>{s}</span></li>)}</ul></Card>
+      </Sec>
       <Card>
-        <Callout>التقديم الرسمي يكون عبر بوابة وزارة التعليم العالي والبحث العلمي، والقبول تنافسي. هذا التطبيق للتعريف ولخدمات الطلبة بعد القبول.</Callout>
-        <Btn icon="UserPlus" onClick={signOut}>صرت طالبًا؟ أنشئ حسابك</Btn>
+        <p className="sub">التقديم الرسمي يكون عبر بوابة وزارة التعليم العالي والبحث العلمي. هذا التطبيق للتعريف ولخدمات الطلبة بعد القبول.</p>
+        <Btn icon="UserPlus" onClick={signOut}>قُبلت في الجامعة؟ أنشئ حسابك</Btn>
       </Card>
     </>
   )
@@ -55,7 +58,7 @@ function DeptSheet({ d }: { d: Dept }) {
   const spot = SPOTS.find((s) => s.building === d.building)!
   return (
     <Sheet title={d.name} onClose={() => setDept(null)}>
-      <ModelView id={d.art} label={`مجسم توضيحي لقسم ${d.name}`} />
+      <Photo id={d.building} alt={spot.name} className="big-shot" />
       <p>{d.about}</p>
       <Facts rows={[['الكلية', d.college], ['مدة الدراسة', count(d.years, 'سنة', 'سنتان', 'سنوات', 'سنة')], ['أدنى معدل للتقديم', `${d.average}، والقبول تنافسي`], ['المكان في الحرم', `${spot.name} (مبدئي)`]]} />
       <div className="stack-s"><h3>ماذا تدرس</h3><ul className="tags">{d.learn.map((x) => <li key={x}>{x}</li>)}</ul></div>
@@ -78,13 +81,13 @@ export function DepartmentsPage() {
   useEffect(() => () => setDept(null), [])
   const list = DEPARTMENTS.filter((d) => college === 'الكل' || d.college === college)
   return (
-    <Page title="الأقسام والأقساط" sub="اضغط أي قسم لترى مجسمه وما تدرسه فيه وتقسيم القسط.">
+    <Page title="الأقسام والأقساط" sub="اضغط القسم لترى ما تدرسه فيه وتقسيم القسط.">
       <Chips slide label="الكلية" value={college} onChange={setCollege} options={['الكل', ...COLLEGES].map((c) => ({ value: c, label: c.replace('كلية ', '') }))} />
-      <Callout tone="warn">مبالغ الأقساط هنا تجريبية للعرض، وليست أسعار الجامعة الرسمية.</Callout>
+      <Callout>مبالغ الأقساط هنا تجريبية للعرض، وليست أسعار الجامعة الرسمية.</Callout>
       <div className="depts">
         {list.map((d) => (
           <button key={d.name} type="button" className="dept" onClick={() => setDept(d.name)} aria-haspopup="dialog">
-            <Art id={d.art} size={108} /><div><b>{d.name}</b><small>{count(d.years, 'سنة', 'سنتان', 'سنوات', 'سنة')}، معدل من {d.average}</small><strong>{iqd(d.fee)}</strong><small>سنويًا، تجريبي</small></div>
+            <span className="ico"><Icon name={d.icon} size={25} /></span><div><b>{d.short}</b><small>{count(d.years, 'سنة', 'سنتان', 'سنوات', 'سنة')}، معدل من {d.average}</small></div><strong>{iqd(d.fee)}<small>سنويًا، تجريبي</small></strong>
           </button>
         ))}
       </div>

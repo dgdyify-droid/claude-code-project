@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { Art, type ArtId } from '../../components/Art'
 import { Icon } from '../../components/Icon'
-import { Badge, Btn, Card, Chips, Empty, Link, Meter, Page, Stat, useNow } from '../../components/ui'
+import { Rings } from '../../components/Rings'
+import { Badge, Btn, Card, Chips, Empty, Link, Meter, Page, Sec, Stat, useNow } from '../../components/ui'
 import { DESK_LABEL, STAGE_LABEL } from '../../access/types'
-import { routesFor } from '../../access/routes'
 import { audienceSize, DEPT_STATS, TOTALS } from '../../data/finance'
 import { facultyWeek } from '../../data/academics'
 import { itemById, ORDER_STEPS, type Order } from '../../data/catalog'
@@ -11,7 +10,8 @@ import { ago, count, iqd, iqdShort, num, pct, weekday } from '../../lib/format'
 import { navigate } from '../../lib/router'
 import { useMe, useStore } from '../../store'
 import { advanceOrder } from '../../store/actions'
-import { greeting } from './StudentHome'
+import { Lectures } from '../academics/Lectures'
+import { Feed, greeting } from './StudentHome'
 
 export function FacultyHome() {
   const me = useMe()
@@ -19,26 +19,22 @@ export function FacultyHome() {
   const week = facultyWeek(Date.now())
   const today = week.find((d) => new Date(d.at).toDateString() === new Date().toDateString()) ?? week.find((d) => d.at > Date.now() && d.list.length) ?? week[0]
   return (
-    <Page title={`${greeting()}، ${me.name}`} sub={`${me.title}، قسم ${me.dept}`} action={<Btn kind="gold" icon="Megaphone" onClick={() => navigate('/compose')}>تنبيه سريع</Btn>}>
-      <div className="grid g21">
-        <Card tone="navy" title={`محاضرات ${weekday(today.at)}`} icon="Presentation" action={<Link to="/schedule" className="quiet">الأسبوع كاملًا</Link>}>
-          {today.list.length === 0 && <Empty icon="Coffee" title="لا محاضرات في هذا اليوم" />}
-          <ol className="day">{today.list.map((l) => <li key={l.course}><time dir="ltr">{l.time}</time><div><b>{l.course}</b><span>{l.room}، {STAGE_LABEL[l.stage]}</span></div></li>)}</ol>
-        </Card>
-        <Card title="آخر التنبيهات المرسلة" icon="BellRing" optional>
-          {alerts.length === 0 && <Empty icon="Megaphone" title="لم ترسل تنبيهًا بعد" />}
-          <ul className="list">
-            {alerts.slice(0, 3).map((a) => {
-              const size = audienceSize(a.dept, a.stage)
-              const read = a.readBase + a.readBy.length
-              return <li key={a.id}><div className="grow"><b>{a.title}</b><span>{ago(a.at)}، قرأه {num(read)} من {num(size)}</span></div><Meter value={pct(read, size)} label="نسبة القراءة" /></li>
-            })}
-          </ul>
-        </Card>
-      </div>
-      <nav className="quick" aria-label="خدمات سريعة">
-        {([['/group', 'chat', 'قروب القسم'], ['/tickets', 'wrench', 'بلاغ صيانة'], ['/library', 'books', 'المكتبة'], ['/cafeteria', 'coffee', 'الكافتيريا']] as [string, ArtId, string][]).map(([to, art, t]) => <Link key={to} to={to} data-tour={to}><Art id={art} size={68} /><span>{t}</span></Link>)}
-      </nav>
+    <Page title={`${greeting()}، ${me.name}`} sub={`${me.title}، قسم ${me.dept}`}>
+      <Rings items={[['/group'], ['/schedule'], ['/library'], ['/cafeteria'], ['/tickets'], ['/lost']]} actions={[['/compose', 'تنبيه سريع'], ['/group', 'منشور للقسم'], ['/schedule', 'جدول الأسبوع']]} />
+      <Sec title={`محاضرات ${weekday(today.at)}`} count={today.list.length} action={<Link to="/schedule" className="quiet">الأسبوع كاملًا</Link>}>
+        {today.list.length ? <Lectures campus={false} list={today.list.map((l) => ({ l, note: STAGE_LABEL[l.stage] }))} /> : <Card><Empty icon="Coffee" title="لا محاضرات في هذا اليوم" /></Card>}
+      </Sec>
+      <Card title="آخر التنبيهات المرسلة" optional>
+        {alerts.length === 0 && <Empty icon="Megaphone" title="لم ترسل تنبيهًا بعد" />}
+        <ul className="list">
+          {alerts.slice(0, 3).map((a) => {
+            const size = audienceSize(a.dept, a.stage)
+            const read = a.readBase + a.readBy.length
+            return <li key={a.id}><div className="grow"><b>{a.title}</b><span>{ago(a.at)}، قرأه {num(read)} من {num(size)}</span></div><Meter value={pct(read, size)} label="نسبة القراءة" /></li>
+          })}
+        </ul>
+      </Card>
+      <Feed me={me} />
     </Page>
   )
 }
@@ -47,7 +43,7 @@ export function DeptChart() {
   const [table, setTable] = useState(false)
   const rows = [...DEPT_STATS].sort((a, b) => pct(b.collected, b.billed) - pct(a.collected, a.billed))
   return (
-    <Card title="المحصَّل من الأقساط المستحقة حسب القسم" icon="Banknote" action={<Btn size="sm" kind="soft" icon="Table2" onClick={() => setTable(!table)}>{table ? 'عرض الرسم' : 'عرض الجدول'}</Btn>}>
+    <Card title="المحصَّل من الأقساط المستحقة حسب القسم" action={<Btn size="sm" kind="soft" icon="Table2" onClick={() => setTable(!table)}>{table ? 'عرض الرسم' : 'عرض الجدول'}</Btn>}>
       {table ? (
         <div className="scroll"><table className="cards-sm">
           <thead><tr><th>القسم</th><th>المستحق</th><th>المحصَّل</th><th>المتبقي</th></tr></thead>
@@ -79,15 +75,13 @@ export function ExecutiveHome() {
   const tickets = s.tickets.filter((t) => t.step < 3).length
   return (
     <Page title="الموقف المالي للعام الدراسي" sub={`${me.title}. عرض بصلاحية عليا، وكل اطلاع عليه مسجَّل.`}>
-      <nav className="quick" aria-label="أدوات الإدارة">
-        {([['/notify', 'bell', 'تنبيه لطالب'], ['/receipts', 'clip', 'الوصولات'], ['/vault', 'vault', 'الخزنة'], ['/growth', 'megaphone', 'الإعلانات']] as [string, ArtId, string][]).filter(([to]) => routesFor(me).some((r) => r.path === to)).map(([to, art, t]) => <Link key={to} to={to} data-tour={to}><Art id={art} size={68} /><span>{t}</span></Link>)}
-      </nav>
+      <Rings items={[['/notify'], ['/receipts', review], ['/collections'], ['/vault', toSign], ['/growth'], ['/ops'], ['/audit']]} actions={[['/notify', 'تنبيه لطالب'], ['/receipts', 'مطابقة الوصولات'], ['/collections', 'الأقساط'], ['/audit', 'سجل التدقيق']]} />
       <div className="grid g21 fill">
         <Card tone="navy">
           <div className="hero-num"><span>حُصّل من الأقساط المستحقة</span><strong>{pct(TOTALS.collected, TOTALS.billed)}%</strong><Meter value={pct(TOTALS.collected, TOTALS.billed)} label="نسبة التحصيل" /></div>
           <div className="stats"><Stat label="المحصَّل" value={iqdShort(TOTALS.collected)} /><Stat label="المتبقي" value={iqdShort(TOTALS.billed - TOTALS.collected)} /></div>
         </Card>
-        <Card title="ينتظر قرارك" icon="PenLine">
+        <Card title="ينتظر قرارك">
           <ul className="list todo">
             <li><Link to="/vault"><span className="grow"><b>{toSign ? count(toSign, 'طلب صرف واحد', 'طلبا صرف', 'طلبات صرف', 'طلب صرف') : 'لا طلبات صرف'}</b><span>بحاجة إلى توقيعك</span></span><Icon name="ChevronLeft" /></Link></li>
             <li><Link to="/receipts"><span className="grow"><b>{review ? count(review, 'وصل واحد', 'وصلان', 'وصولات', 'وصلًا') : 'لا وصولات'}</b><span>بانتظار المطابقة</span></span><Icon name="ChevronLeft" /></Link></li>
